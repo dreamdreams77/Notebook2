@@ -18,7 +18,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#12100c;
  --ink:#1c2c46; --ink2:#7a4118; --pencil:#3c3c3c; --cover:#15130f; --tape:#cdbd93; --gold:#b98a3e;
 }
 
-#notebook{position:fixed;inset:0}
+#notebook{position:fixed;inset:0;z-index:500}
 .page{position:absolute;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .page.active{display:block}
 
@@ -181,6 +181,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#12100c;
 .dg-scene-line{font-weight:700;font-size:1.06rem;color:var(--ink);margin-top:8px;max-width:320px;margin-left:auto;margin-right:auto}
 .dg-everyone{font-family:'Special Elite',monospace;font-size:1.6rem;color:var(--ink2);text-align:center;margin:36px 0 18px;display:none}
 .dg-close{font-style:italic;font-size:.94rem;color:#6a6248;text-align:center;line-height:1.75;max-width:320px;margin:0 auto;display:none}
+.dg-buonanotte{display:none;text-align:center;margin:34px auto 4px;max-width:320px;opacity:0}
+.dg-buonanotte.finale-in{display:block;animation:wordFadeIn 1.4s ease forwards}
+.dg-buonanotte .bn-line1{font-family:'Special Elite',monospace;font-size:1.5rem;color:var(--ink2);letter-spacing:.02em}
+.dg-buonanotte .bn-line2{font-style:italic;font-size:.92rem;color:#8a7a5a;margin-top:10px;letter-spacing:.03em}
+.dg-buonanotte .bn-rule{width:60px;height:1px;background:rgba(112,75,35,.35);margin:16px auto}
 .finale-in{animation:wordFadeIn .9s ease forwards}
 .reunion-stage{width:100%;max-width:420px;aspect-ratio:16/10;margin:18px auto 4px;cursor:pointer;border-radius:6px;overflow:hidden}
 .reunion-stage canvas{width:100%;height:100%;display:block}
@@ -591,11 +596,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:#12100c;
 
 
 /* -- Diary -- */
-.diary-entry{margin:0 6px 16px;padding:14px 16px;background:#f2ead4;border-left:4px solid var(--gold)}
-.diary-entry.blank{background:transparent;border-left:4px dashed rgba(28,44,70,.2);opacity:.65}
-.diary-entry-title{font-family:'Special Elite',monospace;font-size:.95rem;color:var(--ink2);margin-bottom:5px}
+.diary-entry{margin:0 6px 16px;padding:14px 16px;background:#f2ead4;border-left:4px solid var(--gold);cursor:pointer;transition:background .2s ease,box-shadow .2s ease}
+.diary-entry.blank{background:transparent;border-left:4px dashed rgba(28,44,70,.2);opacity:.65;cursor:default}
+.diary-entry:not(.blank):active{background:#ece2c4}
+.diary-entry-title{font-family:'Special Elite',monospace;font-size:.95rem;color:var(--ink2);margin-bottom:5px;display:flex;justify-content:space-between;align-items:baseline}
 .diary-entry-body{font-size:.92rem;color:#5a5240;line-height:1.55;font-style:italic}
 .diary-entry.blank .diary-entry-body{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.diary-check{font-family:Arial,sans-serif;font-size:.7rem;color:var(--gold);opacity:0;transition:opacity .2s ease}
+.diary-entry.read .diary-check{opacity:1}
+.diary-margin{max-height:0;overflow:hidden;opacity:0;font-size:.78rem;line-height:1.5;color:var(--ink2);border-top:1px dashed rgba(112,75,35,.3);margin-top:0;padding-top:0;transition:max-height .3s ease,opacity .3s ease,margin-top .3s ease,padding-top .3s ease}
+.diary-entry.read .diary-margin{max-height:120px;opacity:1;margin-top:9px;padding-top:8px}
+.diary-progress{text-align:center;font:700 .58rem Arial;letter-spacing:.1em;color:var(--ink2);margin:2px 6px 14px;opacity:.75}
 
 /* -- generic accordion (Trials / Zones / Ledger floors) -- */
 .acc{border-bottom:1px solid rgba(28,44,70,.14);margin:0 4px}
@@ -2132,8 +2143,8 @@ button{font:inherit}
  <div class="dg-intro">not about one person. the pieces that became part of him: places, jokes, objects, choices, and the things worth carrying forward.</div>
  <div class="scrap-spread">
  <div class="photo-stack">
- <div class="memory-photo tilt-left"><div class="photo-mark">A</div><div class="photo-caption">the ordinary moment that became a reference point</div></div>
- <div class="memory-photo tilt-right"><div class="photo-mark">B</div><div class="photo-caption">the strange little detail worth remembering</div></div>
+ <div class="memory-photo tilt-left" data-mc="photoA" onclick="revealMemoryCore(this,'photoA')"><div class="photo-mark">A</div><div class="photo-caption">the ordinary moment that became a reference point</div><div class="photo-reveal">a Tuesday that shouldn't have mattered, and somehow became the one you measure other days against.</div></div>
+ <div class="memory-photo tilt-right" data-mc="photoB" onclick="revealMemoryCore(this,'photoB')"><div class="photo-mark">B</div><div class="photo-caption">the strange little detail worth remembering</div><div class="photo-reveal">a joke nobody outside the room would ever understand, and that was exactly the point.</div></div>
  </div>
  <div class="memory-letter">
  <div class="letter-date">written whenever it mattered</div>
@@ -2149,15 +2160,41 @@ button{font:inherit}
  <div><span>USED</span> them when the next choice arrived</div>
  </div>
  <div class="contact-sheet">
- <div class="contact-head">memory index · no particular order</div>
+ <div class="contact-head" id="mc-progress">memory index · no particular order · 0 / 6 uncovered</div>
  <div class="contact-grid">
- <div class="contact-frame"><b>01</b><span>the laugh</span></div>
- <div class="contact-frame"><b>02</b><span>the late night</span></div>
- <div class="contact-frame"><b>03</b><span>the ordinary day</span></div>
- <div class="contact-frame"><b>04</b><span>the thing worth carrying forward</span></div>
+ <div class="contact-frame" data-mc="f1" onclick="revealMemoryCore(this,'f1')"><b>01</b><span>the laugh</span><div class="frame-reveal">the kind that doubles you over mid-sentence, and nobody remembers what started it.</div></div>
+ <div class="contact-frame" data-mc="f2" onclick="revealMemoryCore(this,'f2')"><b>02</b><span>the late night</span><div class="frame-reveal">the hours that don't count against you, somehow, no matter how late they run.</div></div>
+ <div class="contact-frame" data-mc="f3" onclick="revealMemoryCore(this,'f3')"><b>03</b><span>the ordinary day</span><div class="frame-reveal">nothing happened. that was the whole gift of it.</div></div>
+ <div class="contact-frame" data-mc="f4" onclick="revealMemoryCore(this,'f4')"><b>04</b><span>the thing worth carrying forward</span><div class="frame-reveal">not an object. a way of noticing, borrowed and kept.</div></div>
  </div>
  </div>
  </div>
+
+<script id="memorycore-reveal-script">(function(){'use strict';
+const KEY='relationshipNotebookMemoryCoreFound';
+const ORDER=['photoA','photoB','f1','f2','f3','f4'];
+let found=[];
+try{found=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){found=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(found))}catch(e){}}
+function progressText(){
+ const n=found.length,t=ORDER.length;
+ return n>=t ? 'memory index · complete · '+t+' / '+t+' uncovered' : 'memory index · no particular order · '+n+' / '+t+' uncovered';
+}
+function restore(){
+ document.querySelectorAll('[data-mc]').forEach(el=>{
+ if(found.indexOf(el.getAttribute('data-mc'))!==-1) el.classList.add('found');
+ });
+ const p=document.getElementById('mc-progress');
+ if(p) p.textContent=progressText();
+}
+window.revealMemoryCore=function(el,key){
+ if(found.indexOf(key)===-1){ found.push(key); save(); }
+ el.classList.add('found');
+ const p=document.getElementById('mc-progress');
+ if(p) p.textContent=progressText();
+};
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',restore); else restore();
+})();</script>
 
  <div class="page ruled keepsake-page" id="page-calllog">
  <div class="stub-back" onclick="showPage('toc')">← back</div>
@@ -2169,16 +2206,18 @@ button{font:inherit}
  <div class="phone-brand">LONG DISTANCE</div>
  <div class="phone-display">SIGNAL FOUND</div>
  </div>
- <div class="phone-dial">
- <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>*</span><span>0</span><span>#</span>
+ <div class="phone-dial" id="phone-dial">
+ <span data-digit="1" onclick="dialDigit(this)">1</span><span data-digit="2" onclick="dialDigit(this)">2</span><span data-digit="3" onclick="dialDigit(this)">3</span><span data-digit="4" onclick="dialDigit(this)">4</span><span data-digit="5" onclick="dialDigit(this)">5</span><span data-digit="6" onclick="dialDigit(this)">6</span><span data-digit="7" onclick="dialDigit(this)">7</span><span data-digit="8" onclick="dialDigit(this)">8</span><span data-digit="9" onclick="dialDigit(this)">9</span><span data-digit="*" onclick="dialDigit(this)">*</span><span data-digit="0" onclick="dialDigit(this)">0</span><span data-digit="#" onclick="dialDigit(this)">#</span>
  </div>
+ <div class="dial-progress" id="dial-progress">tap a key to hear a memory · 0 / 12 answered</div>
  <div class="call-record">
- <div><span>STATUS</span><strong>worth remembering</strong></div>
+ <div><span>STATUS</span><strong id="call-status">worth remembering</strong></div>
  <div><span>TIME</span><strong>whenever the signal returns</strong></div>
  <div><span>RESULT</span><strong>one more thing learned</strong></div>
  </div>
  <button class="call-play" type="button" onclick="playCallMemory()">◉ listen to the room tone</button>
  <div class="call-caption" id="call-caption">A memory can be useful without belonging to one person. Keep the signal. Keep moving.</div>
+ <div class="call-message" id="call-message"></div>
  </div>
  <div class="call-note">
  <div class="note-tape">KEEP THE SIGNAL</div>
@@ -2298,6 +2337,11 @@ button{font:inherit}
  <div id="scene-list"></div>
  <div class="dg-everyone" id="dg-everyone">"you belong here."</div>
  <div class="dg-close" id="dg-close">not because of the dragons. not because he won anything.<br>they loved him before the evening started. they just needed him to stay long enough to feel it.<br><br>thank you for always and forever.</div>
+ <div class="dg-buonanotte" id="dg-buonanotte">
+ <div class="bn-rule"></div>
+ <div class="bn-line1">Buona Notte...</div>
+ <div class="bn-line2">Thank you for always and forever.</div>
+ </div>
  </div>
  </div>
 
@@ -2882,29 +2926,49 @@ buildDemoCards();
 
 /* -- Diary: an honest, in-fiction record of what's actually built -- */
 const DIARY=[
- {title:'The Forest', body:"The Wordsmith planted the willow first, and everything else grew from there."},
- {title:'The Board', body:"The rules got written down properly. Dice, cards, a hand of Shards."},
- {title:'The Rulebook', body:"The long version, written down properly this time ... every system in the notebook, explained once, honestly, instead of assumed."},
- {title:'The Dragons', body:"Three of them, met and understood rather than slain. Shadow, Weight, and the one at the door."},
- {title:'The Reunion', body:"The pieces of the world came out from where they'd been waiting. Each one left something useful behind."},
- {title:"AC's Sheet", body:"HEART, GRIT, WIT, NERVE. And YAP, which counts for nothing and everything."},
- {title:'The Walk', body:"An Evening of Time, on foot this time instead of from the reunion stage. Everyone who was there that night, standing exactly where you left them."},
- {title:'The Ledger', body:"The Department of Second Chances. Six floors, one target number each, climbing from easy to everything-you've-got. HP carries the whole way through now, and every floor cleared leaves a shard behind that makes the next one a little easier. Nothing precious is ever actually lost here, just harder doors."},
- {title:'Trials', body:"A dozen old puzzles, wearing new coats. Draw one at random or read them all, the answers were always the point, not the stumping."},
- {title:'Zones', body:"Four real places, scouted rather than explained: the Cafe, the Op Shop, the Tower, and the Space Between. Each one hides a little more than it lets on."},
- {title:'The Comic', body:"Twenty-five years, told in pixels, still filling in. Eleven panels down so far. Ends at the door everyone already knew he'd walk through."},
- {title:'The Card Game', body:"Every keepsake, in one deck, drawable on its own instead of only inside a fight. A couple of cards in here aren't from this story at all, borrowed on purpose, from other worlds worth carrying a piece of."},
- {title:'Keepsakes', body:"A case for every card found, wherever it turned up ... drawn in the Card Game, or earned the hard way, facing something down."},
+ {title:'The Forest', body:"The Wordsmith planted the willow first, and everything else grew from there.", margin:"first draft of the whole world, still standing."},
+ {title:'The Board', body:"The rules got written down properly. Dice, cards, a hand of Shards.", margin:"the moment a story stops being only talked about and starts being played."},
+ {title:'The Rulebook', body:"The long version, written down properly this time ... every system in the notebook, explained once, honestly, instead of assumed.", margin:"nothing hidden. nothing assumed. everyone gets the same book."},
+ {title:'The Dragons', body:"Three of them, met and understood rather than slain. Shadow, Weight, and the one at the door.", margin:"not villains. just things that needed to be looked at directly, once."},
+ {title:'The Reunion', body:"The pieces of the world came out from where they'd been waiting. Each one left something useful behind.", margin:"everyone who mattered was already there. waiting is not the same as gone."},
+ {title:"AC's Sheet", body:"HEART, GRIT, WIT, NERVE. And YAP, which counts for nothing and everything.", margin:"YAP was never a joke stat. it just never needed rolling."},
+ {title:'The Walk', body:"An Evening of Time, on foot this time instead of from the reunion stage. Everyone who was there that night, standing exactly where you left them.", margin:"some places don't change. that's exactly why you go back."},
+ {title:'The Ledger', body:"The Department of Second Chances. Six floors, one target number each, climbing from easy to everything-you've-got. HP carries the whole way through now, and every floor cleared leaves a shard behind that makes the next one a little easier. Nothing precious is ever actually lost here, just harder doors.", margin:"the record clears. not because nothing happened, but because it didn't need holding against you."},
+ {title:'Trials', body:"A dozen old puzzles, wearing new coats. Draw one at random or read them all, the answers were always the point, not the stumping.", margin:"the trick was never the trick. it was noticing you already knew the answer."},
+ {title:'Zones', body:"Four real places, scouted rather than explained: the Cafe, the Op Shop, the Tower, and the Space Between. Each one hides a little more than it lets on.", margin:"ordinary places, looked at closely enough to stop being ordinary."},
+ {title:'The Comic', body:"Twenty-five years, told in pixels, still filling in. Eleven panels down so far. Ends at the door everyone already knew he'd walk through.", margin:"still filling in. that's not a flaw, that's the format."},
+ {title:'The Card Game', body:"Every keepsake, in one deck, drawable on its own instead of only inside a fight. A couple of cards in here aren't from this story at all, borrowed on purpose, from other worlds worth carrying a piece of.", margin:"borrowed things, carried on purpose, never pretending they're original."},
+ {title:'Keepsakes', body:"A case for every card found, wherever it turned up ... drawn in the Card Game, or earned the hard way, facing something down.", margin:"proof it happened. that's all a keepsake has to do."},
 ];
+const DIARY_KEY='relationshipNotebookDiaryRead';
+let diaryRead=[];
+try{diaryRead=JSON.parse(localStorage.getItem(DIARY_KEY)||'[]')}catch(e){diaryRead=[]}
+function diaryProgressText(){
+ const n=diaryRead.length, t=DIARY.length;
+ return n>=t ? 'every page read · '+t+' / '+t : 'tap a page to read it · '+n+' / '+t+' read';
+}
 function buildDiary(){
  const el=document.getElementById('diary-list');
  if(!el) return;
- el.innerHTML = DIARY.map(d=>`
- <div class="diary-entry${d.body?'':' blank'}">
- <div class="diary-entry-title">${d.title}</div>
+ el.innerHTML = '<div class="diary-progress" id="diary-progress">'+diaryProgressText()+'</div>' + DIARY.map((d,i)=>`
+ <div class="diary-entry${d.body?'':' blank'}${diaryRead.indexOf(i)!==-1?' read':''}" data-idx="${i}" onclick="readDiaryEntry(${i})">
+ <div class="diary-entry-title">${d.title}<span class="diary-check">✓</span></div>
  <div class="diary-entry-body">${d.body?d.body:' ... waiting ... '}</div>
+ ${d.margin?`<div class="diary-margin">${d.margin}</div>`:''}
  </div>`).join('');
 }
+function readDiaryEntry(i){
+ if(typeof wake==='function') wake();
+ if(diaryRead.indexOf(i)===-1){
+ diaryRead.push(i);
+ try{localStorage.setItem(DIARY_KEY,JSON.stringify(diaryRead))}catch(e){}
+ }
+ const entry=document.querySelector('#diary-list .diary-entry[data-idx="'+i+'"]');
+ if(entry) entry.classList.add('read');
+ const prog=document.getElementById('diary-progress');
+ if(prog) prog.textContent=diaryProgressText();
+}
+window.readDiaryEntry=readDiaryEntry;
 buildDiary();
 
 /* -- shared accordion toggle (Trials / Zones / Ledger floors) -- */
@@ -3804,7 +3868,7 @@ buildRulebook();
  so nothing here can collide with the Forest's own state. */
 const WALK_SPOTS=[
  {id:'oracle',name:'THE ORACLE',vx:.22,vy:.60,r:.09,color:'#e8c85a',
- lines:["Holding out something that isn't really a notebook yet ... not until someone writes in it.","\"Some things you get to decide the ending of. This is one of them.\""]},
+ lines:["Holding out something that isn't really a notebook yet ... not until someone writes in it.","\"Some things you get to decide the ending of. This is one of them.\"","She doesn't need to see the future to understand the present. That's the part people usually get backwards."]},
  {id:'broski',name:'BROSKI',vx:.74,vy:.64,r:.09,color:'#d9a05a',
  lines:["Leaning on something that might be a car, might just be a wall. Pho going cold in one hand.","\"You good? No ... for real. Okay, cool. Wanna just drive around for a bit?\""]},
  {id:'sassafras',name:'SASSAFRAS',vx:.40,vy:.78,r:.08,color:'#e0b878',
@@ -3814,7 +3878,7 @@ const WALK_SPOTS=[
  {id:'opshop',name:'THE OP-SHOP WOMAN',vx:.12,vy:.44,r:.08,color:'#c9a874',
  lines:["She sets her basket down for the first time all night.","\"Everything in here was somebody's 'never again' and somebody's 'finally' ... retail therapy at the secondhand rate. Best deal in town.\"","\"Don't you worry about a thing, love. I'm picking something up for you. LittleLove's getting one too. Don't argue with a woman in an op shop, you will not win.\""]},
  {id:'wordsmith',name:'THE WORDSMITH',vx:.88,vy:.42,r:.08,color:'#e6cf98',
- lines:["She isn't holding anything out to him. She's just standing close.","\"A good margin note doesn't shout. It just sits there, quiet, until the day you actually need it, and then it's the only thing on the page that matters.\"","\"A porch light left on doesn't announce itself. It's just on, whether or not anyone's looking for it, so whoever's coming home late still knows exactly where to walk.\"","\"You know how sailors talk about having the wind at their back? Nobody ever thanks the wind. It just keeps showing up, doing the actual pushing, whether or not anyone looks over their shoulder to check.\""]},
+ lines:["She isn't holding anything out to him. She's just standing close, humming something that doesn't have a name yet.","\"A good margin note doesn't shout. It just sits there, quiet, until the day you actually need it, and then it's the only thing on the page that matters.\"","\"A porch light left on doesn't announce itself. It's just on, whether or not anyone's looking for it, so whoever's coming home late still knows exactly where to walk.\"","\"You know how sailors talk about having the wind at their back? Nobody ever thanks the wind. It just keeps showing up, doing the actual pushing, whether or not anyone looks over their shoulder to check.\"","She trails off mid-riddle into a tune instead, like the melody was the actual answer and the words were just how she got there."]},
  {id:'rock',name:'THE ROCK',vx:.30,vy:.90,r:.05,color:'#9a8f7a',
  lines:["Not a stranger, not really ... just the part of AC that learned how to hold weight without complaint. Steady enough that the Oracle leans on it without thinking, that Sassafras leans on it, that the Op-Shop Woman leans on it, that LittleLove leans on it.","\"You're strong enough to be leaned on by everyone here. Even the ones who hold everyone else up need somebody who notices the weight. Tonight, let that be true the other way too.\""]},
  {id:'willow',name:'THE WILLOW',vx:.50,vy:.28,r:.11,color:'#7ec9a0',
@@ -4695,6 +4759,11 @@ function renderReunionText(){
  if(cl) cl.classList.toggle('finale-in', done);
  if(ev) ev.style.display = done ? '' : 'none';
  if(cl) cl.style.display = done ? '' : 'none';
+ const bn=document.getElementById('dg-buonanotte');
+ if(bn){
+ if(done){ setTimeout(()=>bn.classList.add('finale-in'),1200); }
+ else { bn.classList.remove('finale-in'); }
+ }
 }
 function advanceReunion(){
  if(reunionIdx>=SCENE.length-1) return;
@@ -5575,6 +5644,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  .page.spread-page > *, .page.spread-page::before, .page.spread-page::after,
  .page.spread-page canvas, .page.spread-page .dragon-stage{animation:none!important;transition:none!important}
 }
+
+/* On narrow screens there's only room for one page at a time. The rules
+   above apply display:block!important unconditionally to every .spread-page,
+   which was clobbering the single-page mobile fallback (the .spread-right
+   was supposed to stay hidden below 900px). Re-assert that here, last in
+   the cascade, so mobile actually shows one full-width page instead of
+   two overlapping ones. */
+@media(max-width:900px){
+ .page.spread-right{display:none!important}
+ .page.spread-left{width:calc(100% - 3vw)!important;left:1.5vw!important;right:auto!important}
+}
 </style>
 <script id="two-page-spread-controller">
 (function(){
@@ -5590,14 +5670,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const leftIndex=1+(index-1)*2;
  return [originalOrder[leftIndex]||null, originalOrder[leftIndex+1]||null];
  }
+ function orderedIdsFor(index,focusId){
+ const ids=pageIdsFor(index);
+ if(focusId && ids[1]===focusId) return [ids[1],ids[0]];
+ return ids;
+ }
  function renderPage(id){
  if(!id) return null;
  const p=el(id); if(!p) return null;
  if(id!=='toc' && !p.id.match(/page-(forest|dragons|walk|board)/)) renderStub(id);
  return p;
  }
- function paintSpread(index,dir,animate){
- const ids=pageIdsFor(index), left=renderPage(ids[0]), right=renderPage(ids[1]);
+ function paintSpread(index,dir,animate,focusId){
+ const ids=orderedIdsFor(index,focusId), left=renderPage(ids[0]), right=renderPage(ids[1]);
  clearSpread();
  nb.classList.toggle('spread-mode',index>0);
  if(index===0){
@@ -5618,17 +5703,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(id==='toc') renderTocProgress();
  }
  window.turnTo=function(id,direction){
- const target=originalOrder.indexOf(id); if(target<0 || spreadBusy) return;
+ const target=originalOrder.indexOf(id); if(target<0) return;
  if(target===0){
+ if(spreadBusy) return;
  spreadBusy=true; paintSpread(0,direction,false); currentPageId='cover-302181'; updatePageCounter('cover'); lifecycle('cover'); setTimeout(()=>spreadBusy=false,500); return;
  }
  const targetSpread=Math.floor((target-1)/2)+1;
- if(targetSpread===spreadIndex) { currentPageId=originalOrder[1+(targetSpread-1)*2]; return; }
+ if(targetSpread===spreadIndex) {
+ paintSpread(spreadIndex,direction,false,id);
+ currentPageId=id;
+ updatePageCounter(currentPageId);
+ lifecycle(currentPageId);
+ return;
+ }
+ if(spreadBusy) return;
  spreadBusy=true;
  const prev=spreadIndex;
  spreadIndex=targetSpread;
- paintSpread(spreadIndex,direction,true);
- currentPageId=pageIdsFor(spreadIndex)[0] || id;
+ paintSpread(spreadIndex,direction,true,id);
+ currentPageId=id;
  updatePageCounter(currentPageId);
  lifecycle(currentPageId);
  setTimeout(()=>spreadBusy=false,840);
@@ -5706,11 +5799,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .cover-pocket i{display:block;width:42px;height:26px;background:#eee2c5;transform:rotate(-4deg);margin:10px auto 0;box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .artifact-label{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:#8b6339;margin:2px 0 8px;opacity:.82}
 .scrap-spread{display:grid;grid-template-columns:1fr 1.05fr;gap:20px;align-items:center;margin:18px 0}
-.photo-stack{position:relative;height:255px}.memory-photo{position:absolute;width:155px;height:188px;background:#f2e6c9;padding:10px;box-sizing:border-box;box-shadow:0 8px 18px rgba(52,28,16,.22);color:#67513a}.memory-photo:before{content:"";display:block;height:135px;background:linear-gradient(135deg,#bda98a,#80715f);opacity:.75}.memory-photo .photo-mark{position:absolute;top:61px;left:0;right:0;text-align:center;font:700 2rem Georgia;color:rgba(255,244,214,.72)}.memory-photo .photo-caption{font:italic .62rem/1.25 Georgia,serif;margin-top:8px}.tilt-left{left:8px;top:18px;transform:rotate(-6deg)}.tilt-right{right:8px;top:50px;transform:rotate(5deg)}
+.photo-stack{position:relative;height:255px}.memory-photo{position:absolute;width:155px;min-height:188px;background:#f2e6c9;padding:10px;box-sizing:border-box;box-shadow:0 8px 18px rgba(52,28,16,.22);color:#67513a;cursor:pointer;transition:box-shadow .25s ease}.memory-photo:before{content:"";display:block;height:135px;background:linear-gradient(135deg,#bda98a,#80715f);opacity:.75}.memory-photo .photo-mark{position:absolute;top:61px;left:0;right:0;text-align:center;font:700 2rem Georgia;color:rgba(255,244,214,.72)}.memory-photo .photo-caption{font:italic .62rem/1.25 Georgia,serif;margin-top:8px}.memory-photo .photo-reveal{max-height:0;overflow:hidden;opacity:0;font:.58rem/1.32 Georgia,serif;color:#4b3a29;margin-top:0;transition:max-height .3s ease,opacity .3s ease,margin-top .3s ease}.memory-photo.found{box-shadow:0 0 0 2px rgba(185,138,62,.45),0 8px 18px rgba(52,28,16,.22)}.memory-photo.found .photo-reveal{max-height:120px;opacity:1;margin-top:7px}.tilt-left{left:8px;top:18px;transform:rotate(-6deg)}.tilt-right{right:8px;top:50px;transform:rotate(5deg)}
 .memory-letter{position:relative;background:#f0e4c4;padding:23px 22px 27px;box-shadow:0 8px 20px rgba(50,30,16,.17);font-family:"Georgia",serif;color:#594532;transform:rotate(.8deg)}.memory-letter:before{content:"";position:absolute;inset:9px;border:1px solid rgba(126,91,52,.2);pointer-events:none}.letter-date{font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:#8b6c49;margin-bottom:15px}.memory-letter p{font-size:.88rem;line-height:1.6;margin:9px 0}.memory-letter .ink-line{font-style:italic}.margin-note{position:absolute;right:-5px;bottom:7px;font:italic .65rem "Bradley Hand","Segoe Print",cursive;color:#8b5b4c;transform:rotate(-7deg)}
 .memory-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.memory-strip div{background:#e5d4ad;padding:10px 8px;text-align:center;font:italic .68rem Georgia;color:#614b37;box-shadow:0 3px 8px rgba(0,0,0,.1)}.memory-strip span{display:block;font:700 .48rem Arial;letter-spacing:.15em;color:#967042;margin-bottom:4px}
-.contact-sheet{background:#26201d;padding:15px 12px;margin-top:18px;box-shadow:0 10px 22px rgba(0,0,0,.28)}.contact-head{font:700 .55rem Arial;letter-spacing:.16em;color:#c8ae7d;text-transform:uppercase;margin-bottom:10px}.contact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.contact-frame{aspect-ratio:1;background:#e8ddc2;border:4px solid #f4ebd6;padding:5px;box-sizing:border-box;color:#604a37;font:italic .57rem Georgia;display:flex;flex-direction:column;justify-content:space-between}.contact-frame b{font:700 .52rem Arial;color:#98764d}.contact-frame span{align-self:center;text-align:center;margin-bottom:4px}
-.phone-artifact{max-width:360px;margin:20px auto;padding:18px;background:linear-gradient(145deg,#332b28,#171413);border:1px solid #8b673e;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 30px rgba(255,220,150,.05);color:#dbc79f}.phone-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(218,193,145,.25);padding-bottom:12px}.phone-brand{font:700 .58rem Arial;letter-spacing:.2em}.phone-display{font:700 .58rem monospace;color:#b6c890}.phone-dial{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;width:230px}.phone-dial span{display:grid;place-items:center;width:46px;height:36px;border-radius:50%;border:1px solid rgba(221,195,144,.3);font:700 .7rem Georgia;color:#d8c49d}.call-record{border-top:1px solid rgba(218,193,145,.2);border-bottom:1px solid rgba(218,193,145,.2);padding:10px 0}.call-record div{display:flex;justify-content:space-between;gap:15px;margin:7px 0}.call-record span{font:700 .5rem Arial;letter-spacing:.16em;color:#9f8158}.call-record strong{font:normal .67rem Georgia;text-align:right}.call-play{display:block;margin:16px auto 9px;background:#c3a56e;color:#241b16;border:0;padding:10px 14px;font:700 .6rem Arial;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25)}.call-caption{text-align:center;font:italic .67rem/1.45 Georgia;color:#cbb895;min-height:32px}.call-note{position:relative;background:#efe2c1;color:#594432;max-width:430px;margin:22px auto;padding:28px 22px 18px;box-shadow:0 8px 18px rgba(45,25,12,.18);transform:rotate(-.7deg);font:italic .82rem/1.55 Georgia}.call-note p{margin:8px 0}.note-tape{position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-2deg);background:#d7b875;color:#59452e;padding:5px 20px;font:700 .5rem Arial;letter-spacing:.14em;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+.contact-sheet{background:#26201d;padding:15px 12px;margin-top:18px;box-shadow:0 10px 22px rgba(0,0,0,.28)}.contact-head{font:700 .55rem Arial;letter-spacing:.16em;color:#c8ae7d;text-transform:uppercase;margin-bottom:10px}.contact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.contact-frame{aspect-ratio:1;background:#e8ddc2;border:4px solid #f4ebd6;padding:5px;box-sizing:border-box;color:#604a37;font:italic .57rem Georgia;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:aspect-ratio .25s ease,background .25s ease}.contact-frame b{font:700 .52rem Arial;color:#98764d}.contact-frame span{align-self:center;text-align:center;margin-bottom:4px}.contact-frame .frame-reveal{max-height:0;overflow:hidden;opacity:0;text-align:center;font:.5rem/1.28 Georgia,serif;color:#7a6448;margin-top:0;transition:max-height .3s ease,opacity .3s ease,margin-top .3s ease}.contact-frame.found{aspect-ratio:auto;background:#f4ecd6}.contact-frame.found b{color:#b98a3e}.contact-frame.found .frame-reveal{max-height:100px;opacity:1;margin-top:4px}
+.phone-artifact{max-width:360px;margin:20px auto;padding:18px;background:linear-gradient(145deg,#332b28,#171413);border:1px solid #8b673e;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 30px rgba(255,220,150,.05);color:#dbc79f}.phone-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(218,193,145,.25);padding-bottom:12px}.phone-brand{font:700 .58rem Arial;letter-spacing:.2em}.phone-display{font:700 .58rem monospace;color:#b6c890}.phone-dial{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;width:230px}.phone-dial span{display:grid;place-items:center;width:46px;height:36px;border-radius:50%;border:1px solid rgba(221,195,144,.3);font:700 .7rem Georgia;color:#d8c49d;cursor:pointer;user-select:none;transition:background .15s ease,box-shadow .2s ease,color .15s ease,transform .1s ease}
+.phone-dial span:active{transform:scale(.92)}
+.phone-dial span.lit{background:#f0d9a5;color:#241b16;border-color:#f0d9a5;box-shadow:0 0 14px rgba(240,217,165,.85),0 0 3px rgba(240,217,165,1) inset}
+.phone-dial span.answered{border-color:#b6c890;color:#b6c890}
+.dial-progress{text-align:center;font:700 .55rem Arial;letter-spacing:.1em;color:#9f8158;margin:-8px 0 4px}.call-record{border-top:1px solid rgba(218,193,145,.2);border-bottom:1px solid rgba(218,193,145,.2);padding:10px 0}.call-record div{display:flex;justify-content:space-between;gap:15px;margin:7px 0}.call-record span{font:700 .5rem Arial;letter-spacing:.16em;color:#9f8158}.call-record strong{font:normal .67rem Georgia;text-align:right}.call-play{display:block;margin:16px auto 9px;background:#c3a56e;color:#241b16;border:0;padding:10px 14px;font:700 .6rem Arial;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25)}.call-caption{text-align:center;font:italic .67rem/1.45 Georgia;color:#cbb895;min-height:32px}
+.call-message{display:none;max-width:300px;margin:6px auto 0;padding:10px 14px;background:rgba(219,199,159,.08);border-left:2px solid #c3a56e;text-align:left;font:.72rem/1.55 Georgia;color:#ead7a6}
+.call-message.show{display:block}
+.call-message::before{content:'"';color:#c3a56e;font-weight:700;margin-right:2px}
+.call-message::after{content:'"';color:#c3a56e;font-weight:700;margin-left:2px}.call-note{position:relative;background:#efe2c1;color:#594432;max-width:430px;margin:22px auto;padding:28px 22px 18px;box-shadow:0 8px 18px rgba(45,25,12,.18);transform:rotate(-.7deg);font:italic .82rem/1.55 Georgia}.call-note p{margin:8px 0}.note-tape{position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-2deg);background:#d7b875;color:#59452e;padding:5px 20px;font:700 .5rem Arial;letter-spacing:.14em;box-shadow:0 2px 5px rgba(0,0,0,.12)}
 @media(max-width:600px){.scrap-spread{grid-template-columns:1fr}.photo-stack{height:220px}.memory-photo{width:140px;height:170px}.memory-photo:before{height:120px}.contact-grid{grid-template-columns:repeat(2,1fr)}.cover-pocket{right:4%;bottom:6%;transform:scale(.8);transform-origin:right bottom}.memory-strip{grid-template-columns:1fr}}
 </style>
 
@@ -6100,6 +6201,94 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(cap){ cap.textContent='click … a breath … a little room noise … and then the feeling of somebody staying on the line.'; setTimeout(()=>cap.textContent='Sometimes the important part of a call was simply that neither person hung up.',2600); }
  }
  window.playCallMemory=playCallMemory;
+
+ /* ── The Signal · dial pad ─────────────────────────── */
+ const DIAL_KEY='relationshipNotebookSignalDial';
+ const dialMemories={
+ '1':'The first ring always sounds like a question.',
+ '2':'Two clicks on the line — someone else picking up, somewhere else entirely.',
+ '3':"Three seconds of silence isn't nothing. Sometimes it's the whole message.",
+ '4':'A busy signal used to mean try again later. Later came.',
+ '5':'Static, then a voice underneath it, patient as ever.',
+ '6':'Six rings and you almost hung up. Almost.',
+ '7':'Lucky number. It picked up on the last ring.',
+ '8':'An old area code, still on file, still worth dialing.',
+ '9':'Nine times out of ten, it was just to say the day happened.',
+ '*':"Not a number at all. Just a place to press when there's nothing left to say.",
+ '0':"The operator's line. Somebody still answers if you ask.",
+ '#':'The end of the line, or the start of a new one — depends who you ask.'
+ };
+ const dialMessages={
+ '1':"I was just calling to wake you up.",
+ '2':"I'm at the shops, do you want anything?",
+ '3':"are you on your way?",
+ '4':"do you want to go for a pint?",
+ '5':"is Sunday still on?",
+ '6':"I just called to say I miss you.",
+ '7':"did you find your tube phone?",
+ '8':"I just called to say I love you.",
+ '9':"thank you for always and forever.",
+ '*':"I know you're busy, but...",
+ '0':"please standby.",
+ '#':"that's everything. call again whenever you need to."
+ };
+ let dialAnswered=[];
+ try{dialAnswered=JSON.parse(localStorage.getItem(DIAL_KEY)||'[]')}catch(e){dialAnswered=[]}
+
+ function dialTone(digit){
+ if(!soundOn||!ctx)return;
+ const t=ctx.currentTime;
+ const dtmf={'1':[697,1209],'2':[697,1336],'3':[697,1477],'4':[770,1209],'5':[770,1336],'6':[770,1477],
+ '7':[852,1209],'8':[852,1336],'9':[852,1477],'*':[941,1209],'0':[941,1336],'#':[941,1477]}[digit]||[700,1300];
+ dtmf.forEach(f=>{
+ const o=ctx.createOscillator(),g=ctx.createGain();
+ o.type='sine'; o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.05,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ o.connect(g); g.connect(master); o.start(t); o.stop(t+.18);
+ });
+ }
+
+ function dialDigit(el){
+ wake();
+ const d=el.getAttribute('data-digit');
+ el.classList.add('lit');
+ setTimeout(()=>el.classList.remove('lit'),260);
+ dialTone(d);
+ if(dialAnswered.indexOf(d)===-1){
+ dialAnswered.push(d);
+ try{localStorage.setItem(DIAL_KEY,JSON.stringify(dialAnswered))}catch(e){}
+ }
+ el.classList.add('answered');
+ const disp=document.querySelector('#page-calllog .phone-display');
+ if(disp){ const prev=disp.textContent; disp.textContent='DIALING '+d; setTimeout(()=>{disp.textContent=prev;},900); }
+ const cap=document.getElementById('call-caption');
+ if(cap) cap.textContent=dialMemories[d]||'A signal, faint but there.';
+ const msg=document.getElementById('call-message');
+ if(msg){ msg.textContent=dialMessages[d]||''; msg.classList.toggle('show', !!dialMessages[d]); }
+ const status=document.getElementById('call-status');
+ if(status) status.textContent='answered';
+ updateDialProgress();
+ }
+
+ function updateDialProgress(){
+ const prog=document.getElementById('dial-progress');
+ if(!prog)return;
+ const n=dialAnswered.length;
+ prog.textContent = n>=12 ? 'every key answered · the whole signal is yours' : (n?('tap a key to hear a memory · '+n+' / 12 answered'):'tap a key to hear a memory · 0 / 12 answered');
+ }
+
+ function restoreDialState(){
+ const dial=document.getElementById('phone-dial');
+ if(!dial)return;
+ dial.querySelectorAll('span[data-digit]').forEach(el=>{
+ if(dialAnswered.indexOf(el.getAttribute('data-digit'))!==-1) el.classList.add('answered');
+ });
+ updateDialProgress();
+ }
+
+ window.dialDigit=dialDigit;
+ document.addEventListener('DOMContentLoaded', restoreDialState);
+ if(document.readyState==='complete'||document.readyState==='interactive') restoreDialState();
 
  function addDesk(){
  if(document.getElementById('sound-desk'))return;
@@ -9359,11 +9548,11 @@ let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catc
 S.peopleSeen=S.peopleSeen||{};S.placesSeen=S.placesSeen||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function bump(k,n){S[k]=Math.max(0,(S[k]||0)+(n||1));S.choices++;save();render()}
-function people(){return ['LittleLove','The Op-Shop Woman','The Wordsmith','The Oracle','Broski','Sassafras','The Fairy','The Rock','Madge','Princess Lauren','AC'];}
+function people(){return ['LittleLove','The Op-Shop Woman','The Wordsmith','The Oracle','Broski','Sassafras','The Fairy','The Rock','DJ Daddy Cool','Madge','Princess Lauren','AC'];}
 function make(){if(document.getElementById('his-story-engine'))return;const host=document.querySelector('#page-board')||document.querySelector('#page-diary')||document.querySelector('.page.active');if(!host)return;
  const el=document.createElement('section');el.id='his-story-engine';el.innerHTML='<div class="hs-kicker">PLAYER-CENTERED CAMPAIGN</div><div class="hs-title">His Story, His Choices</div><div class="hs-copy">The people, places and memories can all matter without any one of them becoming the explanation for him. The game measures what he notices, what he carries, what he risks, and what he chooses to become.</div><div class="hs-grid">'+[['wonder','WONDER'],['selfTrust','SELF-TRUST'],['memory','MEMORY'],['grit','GRIT']].map(x=>'<div class="hs-stat"><b>'+x[1]+'</b><span id="hs-'+x[0]+'">0</span><div class="hs-bar"><i id="hs-bar-'+x[0]+'"></i></div></div>').join('')+'</div><div class="hs-actions"><button class="hs-btn" data-hs="people">WORLD WEB</button><button class="hs-btn" data-hs="choices">WHAT HE HAS BECOME</button><button class="hs-btn" data-hs="principles">CAMPAIGN PRINCIPLES</button></div><div class="hs-panel" id="hs-people"></div><div class="hs-panel" id="hs-choices"></div><div class="hs-panel" id="hs-principles"></div>';
  host.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!b)return;document.querySelectorAll('.hs-panel').forEach(p=>p.classList.remove('open'));const p=document.getElementById('hs-'+b.dataset.hs);if(p){p.classList.add('open');if(b.dataset.hs==='people')world(p);if(b.dataset.hs==='choices')choices(p);if(b.dataset.hs==='principles')principles(p)}});render()}
-function world(p){p.innerHTML='<b>The world is bigger than any one connection.</b><div class="hs-people">'+people().map(n=>'<div class="hs-person"><b>'+n+'</b><span>'+(['AC','The Fairy'].includes(n)?'part of the player’s identity':'a distinct presence in the world')+'</span></div>').join('')+'</div>'}
+function world(p){p.innerHTML='<b>The world is bigger than any one connection.</b><div class="hs-people">'+people().map(n=>'<div class="hs-person"><b>'+n+'</b><span>'+(['AC','The Fairy','The Rock','DJ Daddy Cool'].includes(n)?'part of the player’s identity':'a distinct presence in the world')+'</span></div>').join('')+'</div>'}
 function choices(p){const vals=[['Wonder',S.wonder],['Self-trust',S.selfTrust],['Memory',S.memory],['Grit',S.grit]];p.innerHTML='<b>Progress is measured by the shape of his choices, not by closeness to one person.</b><br>'+vals.map(v=>v[0]+': '+v[1]).join(' · ')+'<br><br>Every future chapter should ask what he notices, protects, experiments with, laughs at, survives, or decides for himself.'}
 function principles(p){p.innerHTML='<b>Design rules for this campaign</b><ul><li>No single real-life person is the emotional key to the story.</li><li>Multiple people can matter in different ways without becoming proxies.</li><li>Memories become locations, items, clues, mechanics and choices.</li><li>His humor, habits, resilience and curiosity are playable traits.</li><li>The ending belongs to the character he has built through play.</li></ul>'}
 function render(){const e=id=>document.getElementById(id);if(!e('his-story-engine'))return;[['wonder',S.wonder],['selfTrust',S.selfTrust],['memory',S.memory],['grit',S.grit]].forEach(x=>{e('hs-'+x[0]).textContent=x[1];e('hs-bar-'+x[0]).style.width=Math.min(100,x[1]*12)+'%'})}
@@ -9647,19 +9836,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         DanDan is sensed rather than seen: a nudge, a current, a tiny change in the air,
         the feeling that the right path is nearby. DanDan never controls the player.
         The force can suggest, protect, steady or create a lucky opening - but the choice remains his.
+        The only proof DanDan was ever there is a small glow of gems left behind, already fading.
       </p>
-      <span class="v42-tag">Intuition · Momentum · Possibility</span><br>
+      <span class="v42-tag">Intuition · Momentum · Possibility · Gemlight</span><br>
       <button class="v42-button" type="button" data-v42-ally="dandan">Notice DanDan</button>
     </article>
 
     <article class="v42-card" id="v42-madge">
       <h3>Madge · The Magic Turtle</h3>
       <p>
-        Madge is patient, quietly magical and impossible to rush. She carries small things safely,
-        appears where she is needed, and turns slow progress into meaningful progress.
-        Her magic rewards patience, curiosity and returning to something later with fresh eyes.
+        Madge is patient, quietly magical and impossible to rush - mostly because she's usually half-asleep.
+        She carries small things safely, appears where she is needed (eventually, after a good long nap),
+        and turns slow progress into meaningful progress. Her magic rewards patience, curiosity and returning
+        to something later with fresh eyes, the same way Madge always returns from a nap like nothing happened.
       </p>
-      <span class="v42-tag">Patience · Protection · Magic</span><br>
+      <span class="v42-tag">Patience · Protection · Magic · Naptime</span><br>
       <button class="v42-button" type="button" data-v42-ally="madge">Visit Madge</button>
     </article>
   </div>
@@ -9675,14 +9866,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   try{state=Object.assign(state,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
   const lines={
     dandan:[
-      "A door that was stuck moves half an inch. No one touched it. DanDan was here.",
-      "You don't have to know why the feeling is right. You only have to notice it.",
-      "DanDan never chooses for you. The invisible force only makes one possibility a little easier to see."
+      "A door that was stuck moves half an inch. No one touched it. A faint scatter of gemlight fades from the handle.",
+      "You don't have to know why the feeling is right. You only have to notice the small glow it leaves behind.",
+      "DanDan never chooses for you. The invisible force only makes one possibility a little easier to see - and leaves a little glow to prove it was real."
     ],
     madge:[
-      "Madge blinks once, very slowly. She has been waiting. She was not worried.",
-      "Madge's shell glows softly. Something you thought was lost is still safely tucked away.",
-      "Slow is not the opposite of progress. Sometimes slow is how you notice what matters."
+      "Madge blinks once, very slowly, already halfway back to sleep. She has been waiting. She was not worried.",
+      "Madge's shell glows softly, somewhere between a doze and a dream. Something you thought was lost is still safely tucked away.",
+      "Slow is not the opposite of progress. Sometimes slow is a turtle who fell asleep guarding it and did the job anyway."
     ]
   };
   document.querySelectorAll('[data-v42-ally]').forEach(btn=>{
@@ -11704,7 +11895,7 @@ linear-gradient(135deg,var(--a),var(--b));font-size:58px}
     {id:'dragons', name:'THE DRAGONS', icon:'🐉', a:'#6f4c42', b:'#1e252d', note:'three encounters, understood rather than slain', tag:'dragons'},
     {id:'fairy', name:'THE FAIRY', icon:'✨', a:'#c99bc0', b:'#4b3954', note:'soft things are allowed to stay', tag:'fairy'},
     {id:'madge', name:'MADGE', icon:'🐢', a:'#79a86e', b:'#263d2c', note:'the Magic Turtle keeps the return path open', tag:'ally'},
-    {id:'dandan', name:'DANDAN', icon:'🌬️', a:'#9eb5bd', b:'#394b51', note:'the invisible nudge toward the right path', tag:'ally'},
+    {id:'dandan', name:'DANDAN', icon:'💎', a:'#9eb5bd', b:'#394b51', note:'the invisible nudge that leaves a small glow of gems behind', tag:'ally'},
     {id:'wordsmith', name:'THE WORDSMITH', icon:'✍️', a:'#c7aa72', b:'#493c2c', note:'a margin note waits until it matters', tag:'wordsmith'},
     {id:'oracle', name:'THE ORACLE', icon:'🔮', a:'#9a7eb4', b:'#30253b', note:'the notebook is still blank where it matters', tag:'oracle'},
     {id:'calculator', name:'THE CALCULATOR', icon:'🧮', a:'#b6b0a1', b:'#3d3b37', note:'serious mathematics, suspiciously many buttons', tag:'littlelove'},
@@ -12205,7 +12396,8 @@ linear-gradient(135deg,var(--a),var(--b));font-size:58px}
     ['calculator','The Calculator','The Calculator remembers patterns, numbers, and suspiciously useful calculations.'],
     ['littlelove','LittleLove','LittleLove remembers curiosity and the questions you actually followed.'],
     ['lauren','Princess Lauren','Princess Lauren remembers the warmer threads that connect the Fairy story.'],
-    ['rock','The Rock','The Rock remembers steadiness and the times you needed somewhere solid to land.']
+    ['rock','The Rock','The Rock remembers steadiness and the times you needed somewhere solid to land — closer to home, usually, than it first looked.'],
+    ['dj','DJ Daddy Cool','DJ Daddy Cool remembers the rhythm coming back, and how it never really had far to travel.']
   ];
 
   let S={selected:null,bonds:{},history:{},callbacks:{},jokes:0};
@@ -12573,8 +12765,9 @@ window.V267={state:()=>JSON.parse(JSON.stringify(state)),complete:()=>{btn.click
   ['Why did the party member bring a pencil?','For a point that was worth making.','The joke has been officially filed.']
  ];
  const state=()=>{try{return JSON.parse(localStorage.getItem('personalCanon.v58')||localStorage.getItem('personalCanon.v55')||'{}')}catch(e){return{}}};
+ const threadState=()=>{try{return JSON.parse(localStorage.getItem('personalAdventure.v57')||'{}').threads||{}}catch(e){return{}}};
  window.pa59Joke=()=>{const j=jokes[Math.floor(Math.random()*jokes.length)];out.innerHTML='<div class="pa59-joke"><b>'+j[0]+'</b><br>'+j[1]+'<em>'+j[2]+'</em></div>';try{let s=state();s.cornyJokes=(s.cornyJokes||0)+1;localStorage.setItem('personalCanon.v58',JSON.stringify(s))}catch(e){}};
- window.pa59Next=()=>{let s=state(), discoveries=s.discoveries||0, threads=s.threads||[], choices=s.choices||{};let msg;if((threads.includes&&threads.includes('swan'))||choices.swan){msg='The Director notices the swan thread. A joke, a keepsake, or a quiet memory scene would all fit. The world waits for the least sensible useful choice.'}else if((threads.includes&&threads.includes('lighthouse'))||choices.lighthouse){msg='The Director sees the lighthouse waiting. Something small from the past could become a much stranger object now.'}else if(discoveries>2){msg='The Director sees enough history to make a callback. It chooses a quiet encounter first, then lets the comedy arrive sideways.'}else{msg='The Director starts small: one phrase, one object, one suspiciously ordinary door.'}out.textContent=msg};
+ window.pa59Next=()=>{let s=state(), discoveries=s.discoveries||0, t=threadState();let msg;if(t.swan&&!t.light){msg='The Director notices the swan thread. A joke, a keepsake, or a quiet memory scene would all fit. The world waits for the least sensible useful choice.'}else if(t.light&&!t.page){msg='The Director sees the lighthouse waiting. Something small from the past could become a much stranger object now.'}else if(discoveries>2){msg='The Director sees enough history to make a callback. It chooses a quiet encounter first, then lets the comedy arrive sideways.'}else{msg='The Director starts small: one phrase, one object, one suspiciously ordinary door.'}out.textContent=msg};
  window.pa59Check=()=>{const html=document.documentElement.innerHTML;const checks=[['Japan swan boat',/Japan[\s\S]{0,300}swan boat/i.test(html)],['Tasmania lighthouse',/Tasmania[\s\S]{0,300}lighthouse/i.test(html)],['Polaroid system',/memory-polaroid|polaroid/i.test(html)],['Keepsakes',/keepsake/i.test(html)],['Personal phrases',/SOGNI D.?ORO|SPAM ME|COOLEST SPOTS/i.test(html)],['Rulebook',/Rulebook/i.test(html)],['Comic',/comic/i.test(html)]];out.innerHTML='<b>Canon check</b><br>'+checks.map(x=>(x[1]?'✓ ':'✗ ')+x[0]).join('<br>')};
 })();
 </script>
@@ -13463,7 +13656,7 @@ function log(){if(!S.events.length){$('v67-ledger').innerHTML='<div class="v67-e
 document.addEventListener('click',function(e){const b=e.target.closest('[data-v67-object]');if(b){S.selected=b.dataset.v67Object;save();document.querySelectorAll('.v67-object').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();return}const a=e.target.closest('[data-v67-action]');if(a){const o=objects[S.selected],old=Math.min(4,S.level[S.selected]||0);let next=old,result='';switch(a.dataset.v67Action){case'carry':next=Math.min(4,old+1);result='The object gains history because you chose to keep it after its practical purpose was over.';break;case'associate':next=Math.min(4,old+1);result='The object becomes linked to a person, place, joke, promise, or choice. Future scenes can now recognize that association.';break;case'callback':result='The object returns in a later scene. The callback is contextual rather than announced: its meaning is felt before it is explained.';break;case'give':next=Math.min(4,old+1);result='Giving it away does not erase its history. Ownership changes, and the next owner can inherit the emotional meaning.'}S.level[S.selected]=next;S.events.push({object:o.name,action:a.textContent.trim(),result,at:Date.now()});if(S.events.length>80)S.events.shift();save();render();log()}});render();log();window.EmotionalObjectMemoryV67={state:()=>JSON.parse(JSON.stringify(S)),choose:id=>{if(objects[id]){S.selected=id;save();render()}},advance:()=>{S.level[S.selected]=Math.min(4,(S.level[S.selected]||0)+1);save();render();log()}}})();</script>
 <style id="v76-memory-nexus-style">#v76-memory-nexus{margin:28px auto;max-width:1120px;padding:20px;border:1px solid rgba(211,188,126,.28);border-radius:16px;background:linear-gradient(145deg,rgba(19,18,16,.98),rgba(9,13,16,.98));color:#eee3c8}#v76-memory-nexus h2{font:700 1.5rem Georgia,serif;color:#f0dca8;margin:.2rem 0}.v76-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v76-card{padding:12px;border:1px solid rgba(211,188,126,.16);border-radius:10px;background:rgba(255,255,255,.025)}.v76-card b{font:700 .65rem Arial,sans-serif;letter-spacing:.1em;color:#d6bc7a}.v76-card p{font:.72rem/1.5 Georgia,serif;color:#cfc5b0}.v76-meter{height:7px;background:#24221e;border-radius:8px;overflow:hidden}.v76-meter i{display:block;height:100%;background:#b99b62}.v76-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.v76-actions button{padding:8px 10px;border:1px solid rgba(211,188,126,.25);border-radius:8px;background:#17130f;color:#e7d3a4;cursor:pointer}@media(max-width:650px){.v76-grid{grid-template-columns:1fr}}</style>
 <section id="v76-memory-nexus"><h2>V76 · Memory Nexus</h2><p>All memory layers now share one canonical history. Objects, people, choices, scenes, emotions and world consequences can contribute evidence to the same memory graph instead of living as isolated systems.</p><div class="v76-grid"><div class="v76-card"><b>CANONICAL MEMORY NODES</b><div id="v76-node-count">0</div><div class="v76-meter"><i id="v76-node-meter" style="width:0%"></i></div></div><div class="v76-card"><b>ACTIVE RELATIONSHIPS</b><div id="v76-link-count">0</div><p id="v76-memory-summary">No consolidated memories yet.</p></div></div><div class="v76-actions"><button onclick="V76MemoryNexus.seedDemo()">Seed shared history</button><button onclick="V76MemoryNexus.inspect()">Inspect memory graph</button><button onclick="V76MemoryNexus.clearDemo()">Clear demo nodes</button></div><div id="v76-memory-output" class="v76-card" style="margin-top:10px"></div></section>
-<script id="v76-memory-nexus-engine">(function(){'use strict';const KEY='relationship_notebook_memory_nexus_v76';const D={nodes:{},links:[],events:[]};let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||structuredClone(D)}catch(e){S={nodes:{},links:[],events:[]}}S.nodes=S.nodes||{};S.links=S.links||[];S.events=S.events||[];function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function addNode(id,type,label,data){if(!S.nodes[id])S.nodes[id]={id,type,label,data:data||{},created:Date.now(),weight:1};return S.nodes[id]}function link(a,b,kind,weight){if(!S.links.some(x=>x.a===a&&x.b===b&&x.kind===kind))S.links.push({a,b,kind,weight:weight||1})}function ingest(){const memories=window.V67EmotionalObjectMemory&&window.V67EmotionalObjectMemory.state?window.V67EmotionalObjectMemory.state():null;if(memories&&memories.selected){addNode('object:'+memories.selected,'object',memories.selected);link('object:'+memories.selected,'player','held',1)}const deep=window.DeepRPG&&window.DeepRPG.state?window.DeepRPG.state():{};addNode('player','actor','Player',{level:deep.level||1});save();render()}function render(){const n=Object.keys(S.nodes).length,l=S.links.length;document.getElementById('v76-node-count').textContent=n;document.getElementById('v76-link-count').textContent=l;document.getElementById('v76-node-meter').style.width=Math.min(100,n*10)+'%';document.getElementById('v76-memory-summary').textContent=n+' nodes and '+l+' relationships now feed one memory layer.'}function seedDemo(){addNode('player','actor','Player');addNode('lauren','actor','Lauren');addNode('hat','object','The Hat');addNode('polaroid','object','The Polaroid');addNode('rain','event','The Rain Scene');link('player','lauren','relationship',4);link('player','hat','shared-object',3);link('player','polaroid','remembered-object',2);link('lauren','rain','scene-memory',3);S.events.push({type:'seed',at:Date.now()});save();render()}function inspect(){const out=document.getElementById('v76-memory-output');out.innerHTML=Object.values(S.nodes).map(n=>'<div><strong>'+esc(n.label)+'</strong> <small>['+esc(n.type)+']</small></div>').join('')||'Memory graph is empty.'}function clearDemo(){['lauren','hat','polaroid','rain'].forEach(id=>delete S.nodes[id]);S.links=S.links.filter(x=>x.a==='player'&&x.b==='player');save();render();document.getElementById('v76-memory-output').textContent='Demo nodes cleared.'}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}window.V76MemoryNexus={state:()=>JSON.parse(JSON.stringify(S)),addNode,link,seedDemo,inspect,clearDemo,ingest};addNode('player','actor','Player');ingest()})();</script><style id="v77-memory-conflict-style">#v77-memory-conflict{margin:28px auto;max-width:1120px;padding:20px;border:1px solid rgba(185,138,62,.28);border-radius:16px;background:rgba(16,15,13,.97);color:#eee3c8}.v77-conflict{padding:12px;margin:8px 0;border-left:3px solid #b99b62;background:rgba(185,155,98,.06)}.v77-conflict b{color:#ead7a6}.v77-conflict p{font:.74rem/1.5 Georgia,serif;color:#cfc5b0}.v77-actions{display:flex;gap:7px;flex-wrap:wrap}.v77-actions button{padding:8px 10px;border:1px solid rgba(211,188,126,.25);border-radius:8px;background:#17130f;color:#e7d3a4;cursor:pointer}</style><section id="v77-memory-conflict"><h2>V77 · Memory Conflict Resolution</h2><p>Contradictory memories are no longer silently overwritten. The Nexus records both versions, assigns confidence, and lets the story resolve disagreement through later evidence.</p><div id="v77-conflicts"></div><div class="v77-actions"><button onclick="V77MemoryConflict.createDemo()">Create memory conflict</button><button onclick="V77MemoryConflict.resolve()">Resolve with strongest evidence</button></div></section><script id="v77-memory-conflict-engine">(function(){'use strict';const KEY='relationship_notebook_memory_conflicts_v77';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{conflicts:[]}}catch(e){S={conflicts:[]}}function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function render(){const el=document.getElementById('v77-conflicts');if(!el)return;el.innerHTML=S.conflicts.length?S.conflicts.map((c,i)=>'<div class="v77-conflict"><b>'+esc(c.subject)+'</b><p>Version A: '+esc(c.a)+' ('+c.ca+')<br>Version B: '+esc(c.b)+' ('+c.cb+')<br><small>Status: '+esc(c.status)+'</small></p></div>').join(''):'<p>No unresolved memory conflicts.</p>'}function createDemo(){S.conflicts.push({subject:'Who found the Polaroid?',a:'Lauren found it under the loose floorboard.',b:'You found it first and handed it to Lauren.',ca:0.55,cb:0.45,status:'unresolved'});save();render()}function resolve(){S.conflicts.forEach(c=>{if(c.status==='unresolved'){c.status='provisional: '+(c.ca>=c.cb?'A':'B');c.ca=Math.min(1,c.ca+.2);c.cb=Math.min(1,c.cb+.1)}});save();render()}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}window.V77MemoryConflict={state:()=>JSON.parse(JSON.stringify(S)),createDemo,resolve};render()})();</script><style id="v78-memory-director-style">#v78-memory-director{margin:28px auto;max-width:1120px;padding:20px;border:1px solid rgba(126,169,147,.25);border-radius:16px;background:linear-gradient(145deg,#101514,#0b1010);color:#eee3c8}.v78-scene{padding:14px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(126,169,147,.15);margin:10px 0}.v78-scene b{color:#b9dfc8}.v78-scene p{font:.76rem/1.55 Georgia,serif;color:#cfcfc3}.v78-actions button{padding:8px 10px;margin-right:6px;border:1px solid rgba(126,169,147,.28);border-radius:8px;background:#111817;color:#cde7d7;cursor:pointer}</style><section id="v78-memory-director"><h2>V78 · Memory-Aware Scene Director</h2><p>The game can now choose scene emphasis from the memory graph: reunion, object callback, unresolved tension, comfort, apology, or discovery.</p><div id="v78-scene"></div><div class="v78-actions"><button onclick="V78SceneDirector.generate()">Generate next scene</button><button onclick="V78SceneDirector.reset()">Reset director</button></div></section><script id="v78-memory-director-engine">(function(){'use strict';const KEY='relationship_notebook_scene_director_v78';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{history:[],seed:0}}catch(e){S={history:[],seed:0}}const options=[['reunion','A familiar person notices an old shared detail before either of you says hello.'],['object-callback','An emotionally charged object appears in the scene and changes what the character chooses to say.'],['tension','Two memories disagree; the character pauses instead of pretending certainty.'],['comfort','A remembered kindness is quietly returned without being announced.'],['apology','A past choice resurfaces and creates an opening to repair the relationship.'],['discovery','A small remembered detail reveals a new location, clue, or piece of dialogue.']];function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function choose(){const nx=window.V76MemoryNexus&&window.V76MemoryNexus.state?window.V76MemoryNexus.state():{nodes:{},links:[]};const cf=window.V77MemoryConflict&&window.V77MemoryConflict.state?window.V77MemoryConflict.state():{conflicts:[]};if(cf.conflicts.some(c=>c.status==='unresolved'))return options[2];if(Object.keys(nx.nodes).length>3)return options[(S.seed+1)%options.length];return options[S.seed%options.length]}function generate(){const o=choose();S.seed++;S.history.push({type:o[0],text:o[1],at:Date.now()});save();render()}function render(){const el=document.getElementById('v78-scene');el.innerHTML=S.history.length?S.history.slice(-5).reverse().map(x=>'<div class="v78-scene"><b>'+esc(x.type)+'</b><p>'+esc(x.text)+'</p></div>').join(''):'<div class="v78-scene"><p>The director is waiting for enough memory evidence.</p></div>'}function reset(){S={history:[],seed:0};save();render()}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}window.V78SceneDirector={state:()=>JSON.parse(JSON.stringify(S)),generate,reset};render()})();</script><style id="v79-memory-legacy-style">#v79-memory-legacy{margin:28px auto 50px;max-width:1120px;padding:20px;border:1px solid rgba(211,188,126,.3);border-radius:16px;background:radial-gradient(circle at 20% 10%,rgba(211,188,126,.08),transparent 30%),#0c0e10;color:#eee3c8}.v79-legacy{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.v79-card{padding:13px;border:1px solid rgba(211,188,126,.16);border-radius:10px;background:rgba(255,255,255,.025)}.v79-card b{display:block;color:#e9d5a5;font:.64rem Arial,sans-serif;letter-spacing:.1em}.v79-card span{display:block;margin-top:6px;font:1.1rem Georgia,serif;color:#f1e7d2}.v79-timeline{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(211,188,126,.18);font:.72rem/1.55 Georgia,serif;color:#bfb5a3}.v79-actions button{padding:8px 10px;margin:8px 6px 0 0;border:1px solid rgba(211,188,126,.25);border-radius:8px;background:#17130f;color:#e7d3a4;cursor:pointer}@media(max-width:650px){.v79-legacy{grid-template-columns:1fr}}</style><section id="v79-memory-legacy"><h2>V83 · Unified Living Memory Director</h2><p>The consolidated memory system now produces durable legacy summaries: what the relationship became, what objects came to mean, what disagreements remained, and which memories are most likely to return later.</p><div class="v79-legacy"><div class="v79-card"><b>MEMORY DEPTH</b><span id="v79-depth">0</span></div><div class="v79-card"><b>UNRESOLVED TENSIONS</b><span id="v79-tension">0</span></div><div class="v79-card"><b>SCENE ECHOES</b><span id="v79-scenes">0</span></div></div><div id="v79-timeline" class="v79-timeline"></div><div class="v79-actions"><button onclick="V79LivingLegacy.refresh()">Recalculate legacy</button><button onclick="V79LivingLegacy.snapshot()">Save legacy snapshot</button></div></section><script id="v79-memory-legacy-engine">(function(){'use strict';const KEY='v79_living_legacy';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{snapshots:[]}}catch(e){S={snapshots:[]}}function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function refresh(){const n=window.V76MemoryNexus&&window.V76MemoryNexus.state?window.V76MemoryNexus.state():{nodes:{}};const c=window.V77MemoryConflict&&window.V77MemoryConflict.state?window.V77MemoryConflict.state():{conflicts:[]};const d=window.V78SceneDirector&&window.V78SceneDirector.state?window.V78SceneDirector.state():{history:[]};document.getElementById('v79-depth').textContent=Object.keys(n.nodes||{}).length;document.getElementById('v79-tension').textContent=(c.conflicts||[]).filter(x=>x.status==='unresolved').length;document.getElementById('v79-scenes').textContent=(d.history||[]).length;document.getElementById('v79-timeline').innerHTML=S.snapshots.length?S.snapshots.slice(-6).map(x=>'<div><strong>'+new Date(x.at).toLocaleString()+'</strong> — depth '+x.depth+', tensions '+x.tension+', scenes '+x.scenes+'</div>').join(''):'No legacy snapshots yet.'}function snapshot(){const n=window.V76MemoryNexus.state(),c=window.V77MemoryConflict.state(),d=window.V78SceneDirector.state();S.snapshots.push({at:Date.now(),depth:Object.keys(n.nodes||{}).length,tension:(c.conflicts||[]).filter(x=>x.status==='unresolved').length,scenes:(d.history||[]).length});save();refresh()}window.V79LivingLegacy={state:()=>JSON.parse(JSON.stringify(S)),refresh,snapshot};refresh()})();</script>
+<script id="v76-memory-nexus-engine">(function(){'use strict';const KEY='relationship_notebook_memory_nexus_v76';const D={nodes:{},links:[],events:[]};let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||structuredClone(D)}catch(e){S={nodes:{},links:[],events:[]}}S.nodes=S.nodes||{};S.links=S.links||[];S.events=S.events||[];function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function addNode(id,type,label,data){if(!S.nodes[id])S.nodes[id]={id,type,label,data:data||{},created:Date.now(),weight:1};return S.nodes[id]}function link(a,b,kind,weight){if(!S.links.some(x=>x.a===a&&x.b===b&&x.kind===kind))S.links.push({a,b,kind,weight:weight||1})}function ingest(){const memories=window.V67EmotionalObjectMemory&&window.V67EmotionalObjectMemory.state?window.V67EmotionalObjectMemory.state():null;if(memories&&memories.selected){addNode('object:'+memories.selected,'object',memories.selected);link('object:'+memories.selected,'player','held',1)}const deep=window.DeepRPG&&window.DeepRPG.state?window.DeepRPG.state():{};addNode('player','actor','Player',{level:deep.level||1});save();render()}function render(){const n=Object.keys(S.nodes).length,l=S.links.length;document.getElementById('v76-node-count').textContent=n;document.getElementById('v76-link-count').textContent=l;document.getElementById('v76-node-meter').style.width=Math.min(100,n*10)+'%';document.getElementById('v76-memory-summary').textContent=n+' nodes and '+l+' relationships now feed one memory layer.'}function seedDemo(){addNode('player','actor','Player');addNode('lauren','actor','Lauren');addNode('hat','object','The Hat');addNode('polaroid','object','The Polaroid');addNode('rain','event','The Rain Scene');link('player','lauren','relationship',4);link('player','hat','shared-object',3);link('player','polaroid','remembered-object',2);link('lauren','rain','scene-memory',3);S.events.push({type:'seed',at:Date.now()});save();render()}function inspect(){const out=document.getElementById('v76-memory-output');out.innerHTML=Object.values(S.nodes).map(n=>'<div><strong>'+esc(n.label)+'</strong> <small>['+esc(n.type)+']</small></div>').join('')||'Memory graph is empty.'}function clearDemo(){['lauren','hat','polaroid','rain'].forEach(id=>delete S.nodes[id]);S.links=S.links.filter(x=>x.a==='player'&&x.b==='player');save();render();document.getElementById('v76-memory-output').textContent='Demo nodes cleared.'}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}window.V76MemoryNexus={state:()=>JSON.parse(JSON.stringify(S)),addNode,link,seedDemo,inspect,clearDemo,ingest};addNode('player','actor','Player');ingest()})();</script><style id="v77-memory-conflict-style">#v77-memory-conflict{margin:28px auto;max-width:1120px;padding:20px;border:1px solid rgba(185,138,62,.28);border-radius:16px;background:rgba(16,15,13,.97);color:#eee3c8}.v77-conflict{padding:12px;margin:8px 0;border-left:3px solid #b99b62;background:rgba(185,155,98,.06)}.v77-conflict b{color:#ead7a6}.v77-conflict p{font:.74rem/1.5 Georgia,serif;color:#cfc5b0}.v77-actions{display:flex;gap:7px;flex-wrap:wrap}.v77-actions button{padding:8px 10px;border:1px solid rgba(211,188,126,.25);border-radius:8px;background:#17130f;color:#e7d3a4;cursor:pointer}</style><section id="v77-memory-conflict"><h2>V77 · Memory Conflict Resolution</h2><p>Contradictory memories are no longer silently overwritten. The Nexus records both versions, assigns confidence, and lets the story resolve disagreement through later evidence.</p><div id="v77-conflicts"></div><div class="v77-actions"><button onclick="V77MemoryConflict.createDemo()">Create memory conflict</button><button onclick="V77MemoryConflict.resolve()">Resolve with strongest evidence</button></div></section><script id="v77-memory-conflict-engine">(function(){'use strict';const KEY='relationship_notebook_memory_conflicts_v77';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{conflicts:[]}}catch(e){S={conflicts:[]}}function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function render(){const el=document.getElementById('v77-conflicts');if(!el)return;el.innerHTML=S.conflicts.length?S.conflicts.map((c,i)=>'<div class="v77-conflict"><b>'+esc(c.subject)+'</b><p>Version A: '+esc(c.a)+' ('+c.ca+')<br>Version B: '+esc(c.b)+' ('+c.cb+')<br><small>Status: '+esc(c.status)+'</small></p></div>').join(''):'<p>No unresolved memory conflicts.</p>'}function createDemo(){S.conflicts.push({subject:'Who found the Polaroid?',a:'Lauren found it under the loose floorboard.',b:'You found it first and handed it to Lauren.',ca:0.55,cb:0.45,status:'unresolved'});save();render()}function resolve(){S.conflicts.forEach(c=>{if(c.status==='unresolved'){c.status='provisional: '+(c.ca>=c.cb?'A':'B');c.ca=Math.min(1,c.ca+.2);c.cb=Math.min(1,c.cb+.1)}});save();render()}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}window.V77MemoryConflict={state:()=>JSON.parse(JSON.stringify(S)),createDemo,resolve};render()})();</script><style id="v78-memory-director-style">#v78-memory-director{margin:28px auto;max-width:1120px;padding:20px;border:1px solid rgba(126,169,147,.25);border-radius:16px;background:linear-gradient(145deg,#101514,#0b1010);color:#eee3c8}.v78-scene{padding:14px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(126,169,147,.15);margin:10px 0}.v78-scene b{color:#b9dfc8}.v78-scene p{font:.76rem/1.55 Georgia,serif;color:#cfcfc3}.v78-actions button{padding:8px 10px;margin-right:6px;border:1px solid rgba(126,169,147,.28);border-radius:8px;background:#111817;color:#cde7d7;cursor:pointer}</style><section id="v78-memory-director"><h2>V78 · Memory-Aware Scene Director</h2><p>The game can now choose scene emphasis from the memory graph: reunion, object callback, unresolved tension, comfort, apology, or discovery.</p><div id="v78-scene"></div><div class="v78-actions"><button onclick="V78SceneDirector.generate()">Generate next scene</button><button onclick="V78SceneDirector.reset()">Reset director</button></div></section><script id="v78-memory-director-engine">(function(){'use strict';const KEY='relationship_notebook_scene_director_v78';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{history:[],seed:0}}catch(e){S={history:[],seed:0}}const options=[['reunion','A familiar person notices an old shared detail before either of you says hello.'],['object-callback','An emotionally charged object appears in the scene and changes what the character chooses to say.'],['tension','Two memories disagree; the character pauses instead of pretending certainty.'],['comfort','A remembered kindness is quietly returned without being announced.'],['apology','A past choice resurfaces and creates an opening to repair the relationship.'],['discovery','A small remembered detail reveals a new location, clue, or piece of dialogue.']];function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function choose(){const nx=window.V76MemoryNexus&&window.V76MemoryNexus.state?window.V76MemoryNexus.state():{nodes:{},links:[]};const cf=window.V77MemoryConflict&&window.V77MemoryConflict.state?window.V77MemoryConflict.state():{conflicts:[]};if(cf.conflicts.some(c=>c.status==='unresolved'))return options[2];if(Object.keys(nx.nodes).length>3)return options[(S.seed+1)%options.length];return options[S.seed%options.length]}function generate(){const o=choose();S.seed++;S.history.push({type:o[0],text:o[1],at:Date.now()});save();render()}function render(){const el=document.getElementById('v78-scene');el.innerHTML=S.history.length?S.history.slice(-5).reverse().map(x=>'<div class="v78-scene"><b>'+esc(x.type)+'</b><p>'+esc(x.text)+'</p></div>').join(''):'<div class="v78-scene"><p>The director is waiting for enough memory evidence.</p></div>'}function reset(){S={history:[],seed:0};save();render()}function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}window.V78SceneDirector={state:()=>JSON.parse(JSON.stringify(S)),generate,reset};render()})();</script><style id="v79-memory-legacy-style">#v79-memory-legacy{margin:28px auto 50px;max-width:1120px;padding:20px;border:1px solid rgba(211,188,126,.3);border-radius:16px;background:radial-gradient(circle at 20% 10%,rgba(211,188,126,.08),transparent 30%),#0c0e10;color:#eee3c8}.v79-legacy{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.v79-card{padding:13px;border:1px solid rgba(211,188,126,.16);border-radius:10px;background:rgba(255,255,255,.025)}.v79-card b{display:block;color:#e9d5a5;font:.64rem Arial,sans-serif;letter-spacing:.1em}.v79-card span{display:block;margin-top:6px;font:1.1rem Georgia,serif;color:#f1e7d2}.v79-timeline{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(211,188,126,.18);font:.72rem/1.55 Georgia,serif;color:#bfb5a3}.v79-actions button{padding:8px 10px;margin:8px 6px 0 0;border:1px solid rgba(211,188,126,.25);border-radius:8px;background:#17130f;color:#e7d3a4;cursor:pointer}@media(max-width:650px){.v79-legacy{grid-template-columns:1fr}}</style><section id="v79-memory-legacy"><h2>V79 · Living Legacy</h2><p>The consolidated memory system now produces durable legacy summaries: what the relationship became, what objects came to mean, what disagreements remained, and which memories are most likely to return later.</p><div class="v79-legacy"><div class="v79-card"><b>MEMORY DEPTH</b><span id="v79-depth">0</span></div><div class="v79-card"><b>UNRESOLVED TENSIONS</b><span id="v79-tension">0</span></div><div class="v79-card"><b>SCENE ECHOES</b><span id="v79-scenes">0</span></div></div><div id="v79-timeline" class="v79-timeline"></div><div class="v79-actions"><button onclick="V79LivingLegacy.refresh()">Recalculate legacy</button><button onclick="V79LivingLegacy.snapshot()">Save legacy snapshot</button></div></section><script id="v79-memory-legacy-engine">(function(){'use strict';const KEY='v79_living_legacy';let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{snapshots:[]}}catch(e){S={snapshots:[]}}function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}function refresh(){const n=window.V76MemoryNexus&&window.V76MemoryNexus.state?window.V76MemoryNexus.state():{nodes:{}};const c=window.V77MemoryConflict&&window.V77MemoryConflict.state?window.V77MemoryConflict.state():{conflicts:[]};const d=window.V78SceneDirector&&window.V78SceneDirector.state?window.V78SceneDirector.state():{history:[]};document.getElementById('v79-depth').textContent=Object.keys(n.nodes||{}).length;document.getElementById('v79-tension').textContent=(c.conflicts||[]).filter(x=>x.status==='unresolved').length;document.getElementById('v79-scenes').textContent=(d.history||[]).length;document.getElementById('v79-timeline').innerHTML=S.snapshots.length?S.snapshots.slice(-6).map(x=>'<div><strong>'+new Date(x.at).toLocaleString()+'</strong> — depth '+x.depth+', tensions '+x.tension+', scenes '+x.scenes+'</div>').join(''):'No legacy snapshots yet.'}function snapshot(){const n=window.V76MemoryNexus.state(),c=window.V77MemoryConflict.state(),d=window.V78SceneDirector.state();S.snapshots.push({at:Date.now(),depth:Object.keys(n.nodes||{}).length,tension:(c.conflicts||[]).filter(x=>x.status==='unresolved').length,scenes:(d.history||[]).length});save();refresh()}window.V79LivingLegacy={state:()=>JSON.parse(JSON.stringify(S)),refresh,snapshot};refresh()})();</script>
 <!-- V267 FINAL WRAP-UP -->
 <style id="v267-final-style">
 #v267-final-wrap{margin:32px auto 60px;max-width:1120px;padding:24px;border:1px solid rgba(211,188,126,.32);border-radius:18px;background:radial-gradient(circle at 50% 0%,rgba(211,188,126,.09),transparent 35%),#0b0d0f;color:#eee3c8;box-shadow:0 12px 50px rgba(0,0,0,.28)}
@@ -13476,8 +13669,8 @@ document.addEventListener('click',function(e){const b=e.target.closest('[data-v6
 <div class="v267-kicker">V267 · FINAL WRAP-UP · THE WORLD REMEMBERS</div>
 <h2>Everything Belongs Here Now.</h2>
 <p class="v267-lead">This is not another subsystem. It is the closing layer: memory, objects, characters, Mirror, Oracle, Calculator, Wordsmith, Dragons, Polaroids, and the adventures already lived become one shared history. Nothing here replaces what came before. It lets what came before matter later.</p>
-<div class="v267-pillrow"><span class="v267-pill">MAGIC MIRROR</span><span class="v267-pill">ORACLE</span><span class="v267-pill">CALCULATOR</span><span class="v267-pill">POLAROIDS</span><span class="v267-pill">DRAGONS</span><span class="v267-pill">FAIRY</span><span class="v267-pill">MADGE</span><span class="v267-pill">DANDAN</span><span class="v267-pill">WORDSMITH</span><span class="v267-pill">LITTLELOVE</span><span class="v267-pill">PRINCESS LAUREN</span><span class="v267-pill">MEMORY</span></div>
-<div class="v267-panels"><div class="v267-card"><b>THE MIRROR</b><p>Reflects the history that was actually lived, without turning it into a score or judgment.</p></div><div class="v267-card"><b>THE ORACLE</b><p>Finds possibilities in the accumulated story instead of predicting a single correct future.</p></div><div class="v267-card"><b>THE CALCULATOR</b><p>Turns patterns, counts, clues, and ridiculous mathematics into useful discoveries.</p></div><div class="v267-card"><b>THE POLAROIDS</b><p>Carry moments forward so later scenes can recognize what happened before.</p></div><div class="v267-card"><b>THE DRAGONS</b><p>Remain playful characters, now able to react to the history of the world around them.</p></div><div class="v267-card"><b>THE PEOPLE</b><p>Fairy, Madge, DanDan, Wordsmith, LittleLove, Lauren, and everyone else can remember without becoming a relationship-meter system.</p></div></div>
+<div class="v267-pillrow"><span class="v267-pill">MAGIC MIRROR</span><span class="v267-pill">ORACLE</span><span class="v267-pill">CALCULATOR</span><span class="v267-pill">POLAROIDS</span><span class="v267-pill">DRAGONS</span><span class="v267-pill">FAIRY</span><span class="v267-pill">THE ROCK</span><span class="v267-pill">DJ DADDY COOL</span><span class="v267-pill">MADGE</span><span class="v267-pill">DANDAN</span><span class="v267-pill">WORDSMITH</span><span class="v267-pill">LITTLELOVE</span><span class="v267-pill">PRINCESS LAUREN</span><span class="v267-pill">MEMORY</span></div>
+<div class="v267-panels"><div class="v267-card"><b>THE MIRROR</b><p>Reflects the history that was actually lived, without turning it into a score or judgment.</p></div><div class="v267-card"><b>THE ORACLE</b><p>Finds possibilities in the accumulated story instead of predicting a single correct future.</p></div><div class="v267-card"><b>THE CALCULATOR</b><p>Turns patterns, counts, clues, and ridiculous mathematics into useful discoveries.</p></div><div class="v267-card"><b>THE POLAROIDS</b><p>Carry moments forward so later scenes can recognize what happened before.</p></div><div class="v267-card"><b>THE DRAGONS</b><p>Remain playful characters, now able to react to the history of the world around them.</p></div><div class="v267-card"><b>THE PEOPLE</b><p>Fairy, Madge, DanDan, Wordsmith, LittleLove, Lauren, the Rock, DJ Daddy Cool, and everyone else can remember without becoming a relationship-meter system — even the ones that always did sound a little like him, if you listened close.</p></div></div>
 <div class="v267-actions"><button onclick="V267Final.begin()">Begin the final reflection</button><button onclick="V267Final.replay()">Replay the ending</button><button onclick="V267Final.reset()">Reset v267 reflection</button></div>
 <div id="v267-stage" class="v267-stage"><div class="speaker">THE NOTEBOOK</div><div class="line">The page is open. Nothing is asking you to hurry.</div></div>
 <div id="v267-final-status" class="v267-status">v267 is ready. The world will remember this reflection locally in this browser.</div>
@@ -13495,6 +13688,8 @@ const scenes=[
 ['THE CALCULATOR','The answer appears: “Probably.”'],
 ['THE WORDSMITH','A small note appears in the margin: “You came back.”'],
 ['DANDAN','A quiet nudge points toward the next page.'],
+['THE ROCK','It doesn\'t say much. It never needed to — that kind of steadiness was never borrowed from anywhere far away.'],
+['DJ DADDY COOL','The beat picks back up, easy, the way it does whenever he finally lets himself move. Nobody claps. Nobody has to.'],
 ['THE DRAGONS','Something large and ridiculous peeks around the corner. Nobody is quite ready to call that an ending.'],
 ['THE NOTEBOOK','The pages close—not because the world is over, but because it is complete enough to rest.']
 ];
