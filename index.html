@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
 <title>Final Destiny</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8261,7 +8261,7 @@ const pages=[
  ['cardgame','Card Game'],['inventory','Inventory'],['walk','Walk'],['dragons','Dragons']
 ];
 function navigate(id){
- if(typeof window.showPage==='function'){window.showPage('page-'+id);return true}
+ if(typeof window.showPage==='function'){window.showPage(id);return true}
  const el=document.getElementById('page-'+id);if(el)el.classList.add('active');return !!el
 }
 function render(){
