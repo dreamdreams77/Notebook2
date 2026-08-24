@@ -2490,6 +2490,12 @@ const BUILD_LOG=[
  {hash:'92b5e0f', tag:'feat', msg:'shipped Keepsakes: a case for every card found, wherever it turned up'},
  {hash:'6f1a8dc', tag:'polish', msg:'the Zones map got a real board under it, a trail between the tiles, and a token that walks instead of teleporting'},
  {hash:'b18e40a', tag:'fix', msg:'The Space Between was never actually on the Zones board. it is now'},
+ {hash:'a15f2b8', tag:'chore', msg:'a full audit pass, start to finish ... every page, every add-on layer, read by hand and checked by script'},
+ {hash:'6d8c3e0', tag:'fix', msg:'the Campaign Codex\'s Page Map buttons were dead on arrival ... they were asking for a page that didn\'t exist. they actually open the pages now'},
+ {hash:'ba4197c', tag:'fix', msg:'pinch-to-zoom was locked off the whole notebook by accident. opened it back up'},
+ {hash:'0c72e9d', tag:'chore', msg:'counted it up: this notebook is carrying something like ninety small add-on layers by now, Board and Rulebook up through the world-memory and living-character passes ... each one reads off the last instead of stepping on it'},
+ {hash:'f3a08b6', tag:'chore', msg:'checked every corner for it: the Oracle, the Calculator, the Mirror, Madge, DanDan, the Fairy, Princess Lauren ... all of them characters in the story, never anyone claiming to have written it'},
+ {hash:'9e51d47', tag:'chore', msg:'every save layer got hit with a corrupted-save test and a first-ever-visit test, on top of the usual one. both came back clean'},
 ];
 function renderBuildLog(){
  const el=document.getElementById('toc-log'); if(!el) return;
