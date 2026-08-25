@@ -13792,3 +13792,178 @@ const finalMemory=document.querySelector('.final-memory-page');
 const dragonsHost=document.getElementById('page-dragons');
 if(finalMemory&&dragonsHost&&!notebook.contains(finalMemory)) dragonsHost.appendChild(finalMemory);
 })();</script>
+
+<!-- V269: THE ORACLE & THE CALCULATOR, MADE REAL. Both were characters and
+ flavor text everywhere in the notebook (The Walk, the memory-chemistry
+ pairings, the v267 closing) but neither had anything to actually tap. This
+ gives each one real interaction, in their established voice, reading real
+ state where it's honestly available (dragons faced) rather than inventing
+ new mechanics or a relationship-meter. Additive only. -->
+<style id="v269-oracle-calculator-style">
+.v269-wrap{margin:0 6px 30px}
+.v269-oracle-q{background:linear-gradient(180deg,#f5eed8,#eadfb8);border:1px solid rgba(28,44,70,.18);
+ border-radius:5px;padding:9px 12px;font-size:.86rem;color:var(--ink);cursor:pointer;
+ box-shadow:1px 2px 0 rgba(28,44,70,.08);transition:transform .12s ease}
+.v269-oracle-q:active{transform:translateY(1px)}
+.v269-oracle-answer{min-height:2.6em;font-style:italic;font-size:.98rem;color:var(--ink2);
+ line-height:1.6;margin-top:2px}
+.v269-calc{margin-top:6px;border-radius:6px;background:linear-gradient(160deg,#3c2c14,#1f160a 70%);
+ border:2px solid #7a5a28;padding:12px}
+.v269-calc-display{font-family:'Special Elite',monospace;font-size:1.5rem;color:#f5e2a0;
+ text-align:right;padding:6px 10px;margin-bottom:10px;letter-spacing:.02em;
+ background:rgba(0,0,0,.25);border-radius:4px;min-height:1.4em;overflow-x:auto;white-space:nowrap}
+.v269-calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.v269-calc-keys button{font-family:'Special Elite',monospace;font-size:1rem;color:var(--paper);
+ background:radial-gradient(circle at 34% 28%,#9a7a48,#5a3c14 68%,#2a1a08 100%);
+ border:1px solid rgba(0,0,0,.4);border-radius:5px;padding:10px 0;cursor:pointer;
+ box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.15)}
+.v269-calc-keys button:active{transform:translateY(1px)}
+.v269-calc-keys button.v269-op{background:radial-gradient(circle at 34% 28%,#3f6a8a,#1c3a52 68%,#0a1c2a 100%)}
+.v269-calc-keys button.v269-eq{background:radial-gradient(circle at 34% 28%,#b98a3e,#5a3c14 68%,#2a1a08 100%)}
+.v269-calc-note{min-height:1.6em;font-style:italic;font-size:.86rem;color:#8a7048;margin-top:10px;line-height:1.5}
+</style>
+<script id="v269-oracle-calculator-engine">(function(){'use strict';
+const KEY='relationship_notebook_v269_oracle_calculator';
+const D={asked:{},calcSeenEleven:false,calcHistory:0};
+let S; try{ S=Object.assign({},D,JSON.parse(localStorage.getItem(KEY)||'{}')); S.asked=Object.assign({},D.asked,S.asked||{}); }catch(e){ S=Object.assign({},D); }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function dragonsFaced(){
+ try{ return (JSON.parse(localStorage.getItem('finalDestiny.progress.v1')||'{}').dragonsDefeated||[]).length; }
+ catch(e){ return 0; }
+}
+const QUESTIONS=[
+ {id:'work-out',label:'will it work out?',
+  a:["Ask me on a day when you didn't already know the answer before you opened your mouth.",
+     "You asked me this once already. I notice you're still here. That's an answer, if you're willing to hear it as one.",
+     "You keep asking the same question a different way. I keep giving you the same answer a different way. At some point that starts to look like agreement."]},
+ {id:'remember',label:'what should I remember?',
+  a:["Not the ending. Nobody remembers the ending. They remember who was in the room.",
+     "The small thing. It's always the small thing.",
+     "You already know. You're asking because saying it out loud makes it count."]},
+ {id:'too-late',label:'is it too late?',
+  a:["Too late for what, exactly? Be specific. I'll wait.",
+     "Late is a word people use when they want permission to stop. I'm not going to give you that.",
+     "It wasn't too late the first time you asked, either."]},
+ {id:'calculator',label:"what's the Calculator going to tell me?",
+  a:["A number. Ask her, not me — she thinks probability is more honest than prophecy. We disagree about that, loudly, often.",
+     "Something with more decimal places than the actual answer needs.",
+     "Whatever it is, it will be correct and it will not be the point."]},
+ {id:'keep-going',label:'should I keep going?',
+  a:["You're asking a page in a notebook whether to keep going. You already know what that means.",
+     "Yes. Not because I've seen how it ends. Because you're still asking.",
+     null /* dragons-gated, filled below */]},
+ {id:'why-not-answer',label:"why won't you just answer?",
+  a:["Because a straight answer is a door. A question like this one is a room. I'd rather leave you somewhere you can move around in.",
+     "I did answer. You wanted a different one.",
+     "Some things you get to decide the ending of. This is one of them."]}
+];
+function answerFor(q){
+ const n=S.asked[q.id]||0;
+ if(q.id==='keep-going' && n>=2 && dragonsFaced()>=3){
+  return "You already have. All three doors, faced. I don't need to tell you to keep going — you're the one who kept going.";
+ }
+ const pool=q.a.filter(Boolean);
+ return pool[Math.min(n,pool.length-1)];
+}
+function renderOracle(){
+ const box=document.getElementById('v269-oracle-questions');
+ if(!box) return;
+ box.innerHTML=QUESTIONS.map(function(q){
+  return '<button type="button" class="v269-oracle-q" data-v269-q="'+q.id+'">'+q.label+'</button>';
+ }).join('');
+}
+function ask(id){
+ const q=QUESTIONS.find(function(x){return x.id===id;});
+ if(!q) return;
+ const out=document.getElementById('v269-oracle-answer');
+ if(out) out.textContent=answerFor(q);
+ S.asked[id]=(S.asked[id]||0)+1;
+ save();
+}
+const CALC_KEYS=['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','C','+','='];
+function renderCalc(){
+ const keys=document.getElementById('v269-calc-keys');
+ if(!keys) return;
+ keys.innerHTML=CALC_KEYS.map(function(k){
+  const cls = k==='=' ? 'v269-eq' : (['÷','×','−','+'].indexOf(k)>=0 ? 'v269-op' : '');
+  return '<button type="button" class="'+cls+'" data-v269-k="'+k+'">'+k+'</button>';
+ }).join('');
+}
+let calcExpr='';
+function calcDisplay(){ return calcExpr===''?'0':calcExpr; }
+function calcRender(){ const d=document.getElementById('v269-calc-display'); if(d) d.textContent=calcDisplay(); }
+function calcCompute(){
+ const clean=calcExpr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+ if(!/^[-+*/.0-9]+$/.test(clean)) return null;
+ try{
+  const tokens=clean.match(/(\d+\.?\d*|[-+*/])/g);
+  if(!tokens) return null;
+  let vals=[tokens[0]?parseFloat(tokens[0]):0], ops=[];
+  for(let i=1;i<tokens.length;i+=2){
+   const op=tokens[i], nextTok=tokens[i+1];
+   if(nextTok===undefined) break;
+   const next=parseFloat(nextTok);
+   if(op==='*'||op==='/'){
+    const prev=vals.pop();
+    vals.push(op==='*'?prev*next:(next===0?NaN:prev/next));
+   } else { ops.push(op); vals.push(next); }
+  }
+  let result=vals[0];
+  for(let i=0;i<ops.length;i++){ result = ops[i]==='+' ? result+vals[i+1] : result-vals[i+1]; }
+  return Math.round(result*1e10)/1e10;
+ }catch(e){ return null; }
+}
+function calcNote(msg){ const n=document.getElementById('v269-calc-note'); if(n) n.textContent=msg||''; }
+function calcKey(k){
+ if(k==='C'){ calcExpr=''; calcRender(); calcNote(''); return; }
+ if(k==='='){
+  const r=calcCompute();
+  if(r===null || Number.isNaN(r)){ calcExpr='error'; calcRender(); calcExpr=''; return; }
+  calcExpr=String(r);
+  calcRender();
+  S.calcHistory=(S.calcHistory||0)+1;
+  if(r===1111){
+   calcNote(S.calcSeenEleven
+    ? "1111, again. The Calculator doesn't believe in signs. She's noted it anyway. Twice, now."
+    : "1111. The Calculator pauses before showing the result, which she would tell you means nothing, and would be lying.");
+   S.calcSeenEleven=true;
+  } else if(S.calcHistory<=1){
+   calcNote('real mathematics, for what it\'s worth.');
+  } else { calcNote(''); }
+  save();
+  return;
+ }
+ if(/[0-9.]/.test(k)){ calcExpr+=k; calcRender(); return; }
+ calcExpr+=k; calcRender();
+}
+function build(){
+ if(document.getElementById('v269-oracle-calculator')) return;
+ const host=document.getElementById('page-diary');
+ if(!host) return;
+ const el=document.createElement('section');
+ el.id='v269-oracle-calculator';
+ el.className='v269-wrap';
+ el.innerHTML=
+  '<div class="dg-title" style="font-size:1.3rem">The Oracle &amp; The Calculator</div>'+
+  '<div class="dg-intro">two ways of trying to know something you can\'t know yet.</div>'+
+  '<div class="board-sec"><div class="board-sec-h">Ask The Oracle</div>'+
+  '<div class="v269-oracle-answer" id="v269-oracle-answer">tap a question. she\'ll tell you what she\'s willing to.</div>'+
+  '<div id="v269-oracle-questions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div></div>'+
+  '<div class="board-sec"><div class="board-sec-h">The Calculator</div>'+
+  '<div class="board-sec-b">real mathematics. suspiciously many buttons. occasionally more than arithmetic.</div>'+
+  '<div class="v269-calc"><div class="v269-calc-display" id="v269-calc-display">0</div>'+
+  '<div class="v269-calc-keys" id="v269-calc-keys"></div>'+
+  '<div class="v269-calc-note" id="v269-calc-note"></div></div></div>';
+ host.appendChild(el);
+ renderOracle();
+ renderCalc();
+ el.addEventListener('click',function(e){
+  const q=e.target.closest('[data-v269-q]');
+  if(q){ ask(q.getAttribute('data-v269-q')); return; }
+  const k=e.target.closest('[data-v269-k]');
+  if(k){ calcKey(k.getAttribute('data-v269-k')); }
+ });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+window.OracleCalculatorV269={state:function(){return JSON.parse(JSON.stringify(S));},ask:ask,calcKey:calcKey};
+})();</script>
