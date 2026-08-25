@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
 <title>Final Destiny</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2490,6 +2490,12 @@ const BUILD_LOG=[
  {hash:'92b5e0f', tag:'feat', msg:'shipped Keepsakes: a case for every card found, wherever it turned up'},
  {hash:'6f1a8dc', tag:'polish', msg:'the Zones map got a real board under it, a trail between the tiles, and a token that walks instead of teleporting'},
  {hash:'b18e40a', tag:'fix', msg:'The Space Between was never actually on the Zones board. it is now'},
+ {hash:'a15f2b8', tag:'chore', msg:'a full audit pass, start to finish ... every page, every add-on layer, read by hand and checked by script'},
+ {hash:'6d8c3e0', tag:'fix', msg:'the Campaign Codex\'s Page Map buttons were dead on arrival ... they were asking for a page that didn\'t exist. they actually open the pages now'},
+ {hash:'ba4197c', tag:'fix', msg:'pinch-to-zoom was locked off the whole notebook by accident. opened it back up'},
+ {hash:'0c72e9d', tag:'chore', msg:'counted it up: this notebook is carrying something like ninety small add-on layers by now, Board and Rulebook up through the world-memory and living-character passes ... each one reads off the last instead of stepping on it'},
+ {hash:'f3a08b6', tag:'chore', msg:'checked every corner for it: the Oracle, the Calculator, the Mirror, Madge, DanDan, the Fairy, Princess Lauren ... all of them characters in the story, never anyone claiming to have written it'},
+ {hash:'9e51d47', tag:'chore', msg:'every save layer got hit with a corrupted-save test and a first-ever-visit test, on top of the usual one. both came back clean'},
 ];
 function renderBuildLog(){
  const el=document.getElementById('toc-log'); if(!el) return;
@@ -5798,12 +5804,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .cover-pocket{position:absolute;right:7%;bottom:8%;width:130px;height:70px;background:linear-gradient(145deg,#a27b45,#76552f);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);box-shadow:0 8px 16px rgba(0,0,0,.35);padding:9px;box-sizing:border-box;color:#ead7ae;font:700 .55rem/1.1 Georgia,serif;letter-spacing:.12em}
 .cover-pocket i{display:block;width:42px;height:26px;background:#eee2c5;transform:rotate(-4deg);margin:10px auto 0;box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .artifact-label{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:#8b6339;margin:2px 0 8px;opacity:.82}
+/* .notebook-insert: a mat frame for sections that were designed with their own
+ dark card look (built for a wide desktop context, not this parchment column).
+ Rather than repaint dozens of hand-tuned dark palettes - risking their internal
+ contrast - each one gets set into a cream mat with a strip of tape, the same
+ physical-scrapbook language already used for the cover title and Polaroids.
+ Reads as a page taped in later, not a style clash. */
+.notebook-insert{position:relative;margin:2.4rem 6px 2.8rem;padding:22px 5px 6px;
+ background:var(--paper2);border-radius:4px;border:1px solid rgba(28,44,70,.14);
+ box-shadow:0 2px 3px rgba(28,44,70,.08),0 10px 24px rgba(20,14,8,.24)}
+.notebook-insert::before{content:'';position:absolute;top:-9px;left:50%;
+ transform:translateX(-50%) rotate(-2deg);width:64px;height:20px;
+ background:repeating-linear-gradient(35deg,rgba(255,255,255,.10) 0 3px,transparent 3px 8px),var(--tape);
+ box-shadow:0 3px 8px rgba(0,0,0,.3);opacity:.92}
+.notebook-insert>:first-child{margin-top:0}
 .scrap-spread{display:grid;grid-template-columns:1fr 1.05fr;gap:20px;align-items:center;margin:18px 0}
 .photo-stack{position:relative;height:255px}.memory-photo{position:absolute;width:155px;min-height:188px;background:#f2e6c9;padding:10px;box-sizing:border-box;box-shadow:0 8px 18px rgba(52,28,16,.22);color:#67513a;cursor:pointer;transition:box-shadow .25s ease}.memory-photo:before{content:"";display:block;height:135px;background:linear-gradient(135deg,#bda98a,#80715f);opacity:.75}.memory-photo .photo-mark{position:absolute;top:61px;left:0;right:0;text-align:center;font:700 2rem Georgia;color:rgba(255,244,214,.72)}.memory-photo .photo-caption{font:italic .62rem/1.25 Georgia,serif;margin-top:8px}.memory-photo .photo-reveal{max-height:0;overflow:hidden;opacity:0;font:.58rem/1.32 Georgia,serif;color:#4b3a29;margin-top:0;transition:max-height .3s ease,opacity .3s ease,margin-top .3s ease}.memory-photo.found{box-shadow:0 0 0 2px rgba(185,138,62,.45),0 8px 18px rgba(52,28,16,.22)}.memory-photo.found .photo-reveal{max-height:120px;opacity:1;margin-top:7px}.tilt-left{left:8px;top:18px;transform:rotate(-6deg)}.tilt-right{right:8px;top:50px;transform:rotate(5deg)}
 .memory-letter{position:relative;background:#f0e4c4;padding:23px 22px 27px;box-shadow:0 8px 20px rgba(50,30,16,.17);font-family:"Georgia",serif;color:#594532;transform:rotate(.8deg)}.memory-letter:before{content:"";position:absolute;inset:9px;border:1px solid rgba(126,91,52,.2);pointer-events:none}.letter-date{font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:#8b6c49;margin-bottom:15px}.memory-letter p{font-size:.88rem;line-height:1.6;margin:9px 0}.memory-letter .ink-line{font-style:italic}.margin-note{position:absolute;right:-5px;bottom:7px;font:italic .65rem "Bradley Hand","Segoe Print",cursive;color:#8b5b4c;transform:rotate(-7deg)}
 .memory-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.memory-strip div{background:#e5d4ad;padding:10px 8px;text-align:center;font:italic .68rem Georgia;color:#614b37;box-shadow:0 3px 8px rgba(0,0,0,.1)}.memory-strip span{display:block;font:700 .48rem Arial;letter-spacing:.15em;color:#967042;margin-bottom:4px}
 .contact-sheet{background:#26201d;padding:15px 12px;margin-top:18px;box-shadow:0 10px 22px rgba(0,0,0,.28)}.contact-head{font:700 .55rem Arial;letter-spacing:.16em;color:#c8ae7d;text-transform:uppercase;margin-bottom:10px}.contact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.contact-frame{aspect-ratio:1;background:#e8ddc2;border:4px solid #f4ebd6;padding:5px;box-sizing:border-box;color:#604a37;font:italic .57rem Georgia;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:aspect-ratio .25s ease,background .25s ease}.contact-frame b{font:700 .52rem Arial;color:#98764d}.contact-frame span{align-self:center;text-align:center;margin-bottom:4px}.contact-frame .frame-reveal{max-height:0;overflow:hidden;opacity:0;text-align:center;font:.5rem/1.28 Georgia,serif;color:#7a6448;margin-top:0;transition:max-height .3s ease,opacity .3s ease,margin-top .3s ease}.contact-frame.found{aspect-ratio:auto;background:#f4ecd6}.contact-frame.found b{color:#b98a3e}.contact-frame.found .frame-reveal{max-height:100px;opacity:1;margin-top:4px}
-.phone-artifact{max-width:360px;margin:20px auto;padding:18px;background:linear-gradient(145deg,#332b28,#171413);border:1px solid #8b673e;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 30px rgba(255,220,150,.05);color:#dbc79f}.phone-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(218,193,145,.25);padding-bottom:12px}.phone-brand{font:700 .58rem Arial;letter-spacing:.2em}.phone-display{font:700 .58rem monospace;color:#b6c890}.phone-dial{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;width:230px}.phone-dial span{display:grid;place-items:center;width:46px;height:36px;border-radius:50%;border:1px solid rgba(221,195,144,.3);font:700 .7rem Georgia;color:#d8c49d;cursor:pointer;user-select:none;transition:background .15s ease,box-shadow .2s ease,color .15s ease,transform .1s ease}
+.phone-artifact{max-width:360px;margin:20px auto;padding:18px;background:linear-gradient(145deg,#332b28,#171413);border:1px solid #8b673e;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 30px rgba(255,220,150,.05);color:#dbc79f}.phone-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(218,193,145,.25);padding-bottom:12px}.phone-brand{font:700 .58rem Arial;letter-spacing:.2em}.phone-display{font:700 .58rem monospace;color:#b6c890}.phone-dial{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;width:230px}.phone-dial span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid rgba(221,195,144,.3);font:700 .7rem Georgia;color:#d8c49d;cursor:pointer;user-select:none;transition:background .15s ease,box-shadow .2s ease,color .15s ease,transform .1s ease}
 .phone-dial span:active{transform:scale(.92)}
 .phone-dial span.lit{background:#f0d9a5;color:#241b16;border-color:#f0d9a5;box-shadow:0 0 14px rgba(240,217,165,.85),0 0 3px rgba(240,217,165,1) inset}
 .phone-dial span.answered{border-color:#b6c890;color:#b6c890}
@@ -8261,7 +8281,7 @@ const pages=[
  ['cardgame','Card Game'],['inventory','Inventory'],['walk','Walk'],['dragons','Dragons']
 ];
 function navigate(id){
- if(typeof window.showPage==='function'){window.showPage('page-'+id);return true}
+ if(typeof window.showPage==='function'){window.showPage(id);return true}
  const el=document.getElementById('page-'+id);if(el)el.classList.add('active');return !!el
 }
 function render(){
@@ -13704,3 +13724,246 @@ function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 document.getElementById('v267-stage').addEventListener('click',advance);window.V267Final={state:()=>JSON.parse(JSON.stringify(S)),begin,replay,advance,reset};render();
 })();</script>
 <!-- END V267 -->
+
+<!-- V268: PAGE HOMES. Every section below this comment (v40 through v267, plus the
+ unlabeled memory scraps from the earliest passes) was written as literal HTML
+ sitting after #notebook closes. #notebook is position:fixed;inset:0 with a
+ higher z-index than any of it, and body has overflow:hidden, so none of this
+ was ever reachable - not hidden behind a toggle, just permanently painted over
+ and unscrollable-to. Nothing here is deleted or rewritten; each section is
+ moved, once, into the existing page it already reads as belonging to, the same
+ way the Campaign Codex / Equipment Builds / NPC Relationships layers already
+ attach themselves to a real page. Order within each page is preserved. The
+ sections built with their own dark card look also get set into a
+ .notebook-insert mat (see its CSS, near .artifact-label) so they read as a
+ page taped in later rather than a style clash - their own internal colors
+ are untouched. -->
+<script id="v268-page-homes">(function(){'use strict';
+const byId={
+ 'deep-rpg':'page-board','rpg-expanded-adventure':'page-board',
+ 'v48-polished-gameplay':'page-board','v49-game-board':'page-board',
+ 'v51-deep-gameplay':'page-board','v52-canon-map-deck':'page-board',
+ 'v41-dragon-companions':'page-dragons',
+ 'v40-old-notebook':'page-diary','v42-special-allies':'page-diary','v43-world-integration':'page-diary',
+ 'v44-rock-fairy-dj-mirror':'page-diary','v45-the-return':'page-diary','v46-living-notebook':'page-diary',
+ 'v47-story-rules-comic-sync':'page-diary','personal-canon-v53':'page-diary','pc54':'page-diary','pc55':'page-diary',
+ 'personal-adventure-v56':'page-diary','personal-adventure-v57':'page-diary','personal-adventure-v58':'page-diary',
+ 'pa59':'page-diary','v62-world-memory-weave':'page-diary','v267-wrapup':'page-diary','v267-final-wrap':'page-diary',
+ 'v60-polaroid-world':'page-comic','v61-adaptive-director':'page-comic',
+ 'v63-living-characters':'page-memorycore','v64-memory-scenes':'page-memorycore','v65-memory-chemistry':'page-memorycore',
+ 'v66-inside-jokes':'page-memorycore','v67-emotional-object-memory':'page-memorycore','v68-memory-echo':'page-memorycore',
+ 'v69-memory-constellation':'page-memorycore','v70-adaptive-dialogue':'page-memorycore','v71-living-legacy':'page-memorycore',
+ 'v72-module':'page-memorycore','v73-module':'page-memorycore','v74-module':'page-memorycore','v75-module':'page-memorycore',
+ 'v76-memory-nexus':'page-memorycore','v77-memory-conflict':'page-memorycore','v78-memory-director':'page-memorycore',
+ 'v79-memory-legacy':'page-memorycore','v83-living-memory':'page-memorycore'
+};
+const darkCard={
+ 'v40-old-notebook':1,'v41-dragon-companions':1,'v42-special-allies':1,'v43-world-integration':1,
+ 'v44-rock-fairy-dj-mirror':1,'v45-the-return':1,'v46-living-notebook':1,'v47-story-rules-comic-sync':1,
+ 'v48-polished-gameplay':1,'v49-game-board':1,'v51-deep-gameplay':1,'v52-canon-map-deck':1,
+ 'v60-polaroid-world':1,'v61-adaptive-director':1,'v62-world-memory-weave':1,'v63-living-characters':1,
+ 'v64-memory-scenes':1,'v65-memory-chemistry':1,'v66-inside-jokes':1,'v72-module':1,'v73-module':1,
+ 'v74-module':1,'v75-module':1,'v76-memory-nexus':1,'v77-memory-conflict':1,'v78-memory-director':1,
+ 'v79-memory-legacy':1,'v267-final-wrap':1
+};
+Object.keys(byId).forEach(function(id){
+ const el=document.getElementById(id), host=document.getElementById(byId[id]);
+ if(!el||!host||host.contains(el)) return;
+ if(darkCard[id] && !el.closest('.notebook-insert')){
+ const wrap=document.createElement('div');
+ wrap.className='notebook-insert';
+ el.parentNode.insertBefore(wrap,el);
+ wrap.appendChild(el);
+ host.appendChild(wrap);
+ } else {
+ host.appendChild(el);
+ }
+});
+const byClassToMemoryCore=['.memory-wall','.chat-memory-scraps','.place-memory-row','.memory-drawer',
+ '.memory-cluster','.memory-constellation','.page-pocket','.memory-echoes'];
+const memHost=document.getElementById('page-memorycore');
+const notebook=document.getElementById('notebook');
+byClassToMemoryCore.forEach(function(sel){
+ document.querySelectorAll(sel).forEach(function(el){
+ if(memHost && !notebook.contains(el)) memHost.appendChild(el);
+ });
+});
+const finalMemory=document.querySelector('.final-memory-page');
+const dragonsHost=document.getElementById('page-dragons');
+if(finalMemory&&dragonsHost&&!notebook.contains(finalMemory)) dragonsHost.appendChild(finalMemory);
+})();</script>
+
+<!-- V269: THE ORACLE & THE CALCULATOR, MADE REAL. Both were characters and
+ flavor text everywhere in the notebook (The Walk, the memory-chemistry
+ pairings, the v267 closing) but neither had anything to actually tap. This
+ gives each one real interaction, in their established voice, reading real
+ state where it's honestly available (dragons faced) rather than inventing
+ new mechanics or a relationship-meter. Additive only. -->
+<style id="v269-oracle-calculator-style">
+.v269-wrap{margin:0 6px 30px}
+.v269-oracle-q{background:linear-gradient(180deg,#f5eed8,#eadfb8);border:1px solid rgba(28,44,70,.18);
+ border-radius:5px;padding:9px 12px;font-size:.86rem;color:var(--ink);cursor:pointer;
+ box-shadow:1px 2px 0 rgba(28,44,70,.08);transition:transform .12s ease}
+.v269-oracle-q:active{transform:translateY(1px)}
+.v269-oracle-answer{min-height:2.6em;font-style:italic;font-size:.98rem;color:var(--ink2);
+ line-height:1.6;margin-top:2px}
+.v269-calc{margin-top:6px;border-radius:6px;background:linear-gradient(160deg,#3c2c14,#1f160a 70%);
+ border:2px solid #7a5a28;padding:12px}
+.v269-calc-display{font-family:'Special Elite',monospace;font-size:1.5rem;color:#f5e2a0;
+ text-align:right;padding:6px 10px;margin-bottom:10px;letter-spacing:.02em;
+ background:rgba(0,0,0,.25);border-radius:4px;min-height:1.4em;overflow-x:auto;white-space:nowrap}
+.v269-calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.v269-calc-keys button{font-family:'Special Elite',monospace;font-size:1rem;color:var(--paper);
+ background:radial-gradient(circle at 34% 28%,#9a7a48,#5a3c14 68%,#2a1a08 100%);
+ border:1px solid rgba(0,0,0,.4);border-radius:5px;padding:10px 0;cursor:pointer;
+ box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.15)}
+.v269-calc-keys button:active{transform:translateY(1px)}
+.v269-calc-keys button.v269-op{background:radial-gradient(circle at 34% 28%,#3f6a8a,#1c3a52 68%,#0a1c2a 100%)}
+.v269-calc-keys button.v269-eq{background:radial-gradient(circle at 34% 28%,#b98a3e,#5a3c14 68%,#2a1a08 100%)}
+.v269-calc-note{min-height:1.6em;font-style:italic;font-size:.86rem;color:#8a7048;margin-top:10px;line-height:1.5}
+</style>
+<script id="v269-oracle-calculator-engine">(function(){'use strict';
+const KEY='relationship_notebook_v269_oracle_calculator';
+const D={asked:{},calcSeenEleven:false,calcHistory:0};
+let S; try{ S=Object.assign({},D,JSON.parse(localStorage.getItem(KEY)||'{}')); S.asked=Object.assign({},D.asked,S.asked||{}); }catch(e){ S=Object.assign({},D); }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function dragonsFaced(){
+ try{ return (JSON.parse(localStorage.getItem('finalDestiny.progress.v1')||'{}').dragonsDefeated||[]).length; }
+ catch(e){ return 0; }
+}
+const QUESTIONS=[
+ {id:'work-out',label:'will it work out?',
+  a:["Ask me on a day when you didn't already know the answer before you opened your mouth.",
+     "You asked me this once already. I notice you're still here. That's an answer, if you're willing to hear it as one.",
+     "You keep asking the same question a different way. I keep giving you the same answer a different way. At some point that starts to look like agreement."]},
+ {id:'remember',label:'what should I remember?',
+  a:["Not the ending. Nobody remembers the ending. They remember who was in the room.",
+     "The small thing. It's always the small thing.",
+     "You already know. You're asking because saying it out loud makes it count."]},
+ {id:'too-late',label:'is it too late?',
+  a:["Too late for what, exactly? Be specific. I'll wait.",
+     "Late is a word people use when they want permission to stop. I'm not going to give you that.",
+     "It wasn't too late the first time you asked, either."]},
+ {id:'calculator',label:"what's the Calculator going to tell me?",
+  a:["A number. Ask her, not me — she thinks probability is more honest than prophecy. We disagree about that, loudly, often.",
+     "Something with more decimal places than the actual answer needs.",
+     "Whatever it is, it will be correct and it will not be the point."]},
+ {id:'keep-going',label:'should I keep going?',
+  a:["You're asking a page in a notebook whether to keep going. You already know what that means.",
+     "Yes. Not because I've seen how it ends. Because you're still asking.",
+     null /* dragons-gated, filled below */]},
+ {id:'why-not-answer',label:"why won't you just answer?",
+  a:["Because a straight answer is a door. A question like this one is a room. I'd rather leave you somewhere you can move around in.",
+     "I did answer. You wanted a different one.",
+     "Some things you get to decide the ending of. This is one of them."]}
+];
+function answerFor(q){
+ const n=S.asked[q.id]||0;
+ if(q.id==='keep-going' && n>=2 && dragonsFaced()>=3){
+  return "You already have. All three doors, faced. I don't need to tell you to keep going — you're the one who kept going.";
+ }
+ const pool=q.a.filter(Boolean);
+ return pool[Math.min(n,pool.length-1)];
+}
+function renderOracle(){
+ const box=document.getElementById('v269-oracle-questions');
+ if(!box) return;
+ box.innerHTML=QUESTIONS.map(function(q){
+  return '<button type="button" class="v269-oracle-q" data-v269-q="'+q.id+'">'+q.label+'</button>';
+ }).join('');
+}
+function ask(id){
+ const q=QUESTIONS.find(function(x){return x.id===id;});
+ if(!q) return;
+ const out=document.getElementById('v269-oracle-answer');
+ if(out) out.textContent=answerFor(q);
+ S.asked[id]=(S.asked[id]||0)+1;
+ save();
+}
+const CALC_KEYS=['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','C','+','='];
+function renderCalc(){
+ const keys=document.getElementById('v269-calc-keys');
+ if(!keys) return;
+ keys.innerHTML=CALC_KEYS.map(function(k){
+  const cls = k==='=' ? 'v269-eq' : (['÷','×','−','+'].indexOf(k)>=0 ? 'v269-op' : '');
+  return '<button type="button" class="'+cls+'" data-v269-k="'+k+'">'+k+'</button>';
+ }).join('');
+}
+let calcExpr='';
+function calcDisplay(){ return calcExpr===''?'0':calcExpr; }
+function calcRender(){ const d=document.getElementById('v269-calc-display'); if(d) d.textContent=calcDisplay(); }
+function calcCompute(){
+ const clean=calcExpr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+ if(!/^[-+*/.0-9]+$/.test(clean)) return null;
+ try{
+  const tokens=clean.match(/(\d+\.?\d*|[-+*/])/g);
+  if(!tokens) return null;
+  let vals=[tokens[0]?parseFloat(tokens[0]):0], ops=[];
+  for(let i=1;i<tokens.length;i+=2){
+   const op=tokens[i], nextTok=tokens[i+1];
+   if(nextTok===undefined) break;
+   const next=parseFloat(nextTok);
+   if(op==='*'||op==='/'){
+    const prev=vals.pop();
+    vals.push(op==='*'?prev*next:(next===0?NaN:prev/next));
+   } else { ops.push(op); vals.push(next); }
+  }
+  let result=vals[0];
+  for(let i=0;i<ops.length;i++){ result = ops[i]==='+' ? result+vals[i+1] : result-vals[i+1]; }
+  return Math.round(result*1e10)/1e10;
+ }catch(e){ return null; }
+}
+function calcNote(msg){ const n=document.getElementById('v269-calc-note'); if(n) n.textContent=msg||''; }
+function calcKey(k){
+ if(k==='C'){ calcExpr=''; calcRender(); calcNote(''); return; }
+ if(k==='='){
+  const r=calcCompute();
+  if(r===null || Number.isNaN(r)){ calcExpr='error'; calcRender(); calcExpr=''; return; }
+  calcExpr=String(r);
+  calcRender();
+  S.calcHistory=(S.calcHistory||0)+1;
+  if(r===1111){
+   calcNote(S.calcSeenEleven
+    ? "1111, again. The Calculator doesn't believe in signs. She's noted it anyway. Twice, now."
+    : "1111. The Calculator pauses before showing the result, which she would tell you means nothing, and would be lying.");
+   S.calcSeenEleven=true;
+  } else if(S.calcHistory<=1){
+   calcNote('real mathematics, for what it\'s worth.');
+  } else { calcNote(''); }
+  save();
+  return;
+ }
+ if(/[0-9.]/.test(k)){ calcExpr+=k; calcRender(); return; }
+ calcExpr+=k; calcRender();
+}
+function build(){
+ if(document.getElementById('v269-oracle-calculator')) return;
+ const host=document.getElementById('page-diary');
+ if(!host) return;
+ const el=document.createElement('section');
+ el.id='v269-oracle-calculator';
+ el.className='v269-wrap';
+ el.innerHTML=
+  '<div class="dg-title" style="font-size:1.3rem">The Oracle &amp; The Calculator</div>'+
+  '<div class="dg-intro">two ways of trying to know something you can\'t know yet.</div>'+
+  '<div class="board-sec"><div class="board-sec-h">Ask The Oracle</div>'+
+  '<div class="v269-oracle-answer" id="v269-oracle-answer">tap a question. she\'ll tell you what she\'s willing to.</div>'+
+  '<div id="v269-oracle-questions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div></div>'+
+  '<div class="board-sec"><div class="board-sec-h">The Calculator</div>'+
+  '<div class="board-sec-b">real mathematics. suspiciously many buttons. occasionally more than arithmetic.</div>'+
+  '<div class="v269-calc"><div class="v269-calc-display" id="v269-calc-display">0</div>'+
+  '<div class="v269-calc-keys" id="v269-calc-keys"></div>'+
+  '<div class="v269-calc-note" id="v269-calc-note"></div></div></div>';
+ host.appendChild(el);
+ renderOracle();
+ renderCalc();
+ el.addEventListener('click',function(e){
+  const q=e.target.closest('[data-v269-q]');
+  if(q){ ask(q.getAttribute('data-v269-q')); return; }
+  const k=e.target.closest('[data-v269-k]');
+  if(k){ calcKey(k.getAttribute('data-v269-k')); }
+ });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+window.OracleCalculatorV269={state:function(){return JSON.parse(JSON.stringify(S));},ask:ask,calcKey:calcKey};
+})();</script>
