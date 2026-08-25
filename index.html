@@ -5804,12 +5804,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .cover-pocket{position:absolute;right:7%;bottom:8%;width:130px;height:70px;background:linear-gradient(145deg,#a27b45,#76552f);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);box-shadow:0 8px 16px rgba(0,0,0,.35);padding:9px;box-sizing:border-box;color:#ead7ae;font:700 .55rem/1.1 Georgia,serif;letter-spacing:.12em}
 .cover-pocket i{display:block;width:42px;height:26px;background:#eee2c5;transform:rotate(-4deg);margin:10px auto 0;box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .artifact-label{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:#8b6339;margin:2px 0 8px;opacity:.82}
+/* .notebook-insert: a mat frame for sections that were designed with their own
+ dark card look (built for a wide desktop context, not this parchment column).
+ Rather than repaint dozens of hand-tuned dark palettes - risking their internal
+ contrast - each one gets set into a cream mat with a strip of tape, the same
+ physical-scrapbook language already used for the cover title and Polaroids.
+ Reads as a page taped in later, not a style clash. */
+.notebook-insert{position:relative;margin:2.4rem 6px 2.8rem;padding:22px 5px 6px;
+ background:var(--paper2);border-radius:4px;border:1px solid rgba(28,44,70,.14);
+ box-shadow:0 2px 3px rgba(28,44,70,.08),0 10px 24px rgba(20,14,8,.24)}
+.notebook-insert::before{content:'';position:absolute;top:-9px;left:50%;
+ transform:translateX(-50%) rotate(-2deg);width:64px;height:20px;
+ background:repeating-linear-gradient(35deg,rgba(255,255,255,.10) 0 3px,transparent 3px 8px),var(--tape);
+ box-shadow:0 3px 8px rgba(0,0,0,.3);opacity:.92}
+.notebook-insert>:first-child{margin-top:0}
 .scrap-spread{display:grid;grid-template-columns:1fr 1.05fr;gap:20px;align-items:center;margin:18px 0}
 .photo-stack{position:relative;height:255px}.memory-photo{position:absolute;width:155px;min-height:188px;background:#f2e6c9;padding:10px;box-sizing:border-box;box-shadow:0 8px 18px rgba(52,28,16,.22);color:#67513a;cursor:pointer;transition:box-shadow .25s ease}.memory-photo:before{content:"";display:block;height:135px;background:linear-gradient(135deg,#bda98a,#80715f);opacity:.75}.memory-photo .photo-mark{position:absolute;top:61px;left:0;right:0;text-align:center;font:700 2rem Georgia;color:rgba(255,244,214,.72)}.memory-photo .photo-caption{font:italic .62rem/1.25 Georgia,serif;margin-top:8px}.memory-photo .photo-reveal{max-height:0;overflow:hidden;opacity:0;font:.58rem/1.32 Georgia,serif;color:#4b3a29;margin-top:0;transition:max-height .3s ease,opacity .3s ease,margin-top .3s ease}.memory-photo.found{box-shadow:0 0 0 2px rgba(185,138,62,.45),0 8px 18px rgba(52,28,16,.22)}.memory-photo.found .photo-reveal{max-height:120px;opacity:1;margin-top:7px}.tilt-left{left:8px;top:18px;transform:rotate(-6deg)}.tilt-right{right:8px;top:50px;transform:rotate(5deg)}
 .memory-letter{position:relative;background:#f0e4c4;padding:23px 22px 27px;box-shadow:0 8px 20px rgba(50,30,16,.17);font-family:"Georgia",serif;color:#594532;transform:rotate(.8deg)}.memory-letter:before{content:"";position:absolute;inset:9px;border:1px solid rgba(126,91,52,.2);pointer-events:none}.letter-date{font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:#8b6c49;margin-bottom:15px}.memory-letter p{font-size:.88rem;line-height:1.6;margin:9px 0}.memory-letter .ink-line{font-style:italic}.margin-note{position:absolute;right:-5px;bottom:7px;font:italic .65rem "Bradley Hand","Segoe Print",cursive;color:#8b5b4c;transform:rotate(-7deg)}
 .memory-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.memory-strip div{background:#e5d4ad;padding:10px 8px;text-align:center;font:italic .68rem Georgia;color:#614b37;box-shadow:0 3px 8px rgba(0,0,0,.1)}.memory-strip span{display:block;font:700 .48rem Arial;letter-spacing:.15em;color:#967042;margin-bottom:4px}
 .contact-sheet{background:#26201d;padding:15px 12px;margin-top:18px;box-shadow:0 10px 22px rgba(0,0,0,.28)}.contact-head{font:700 .55rem Arial;letter-spacing:.16em;color:#c8ae7d;text-transform:uppercase;margin-bottom:10px}.contact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.contact-frame{aspect-ratio:1;background:#e8ddc2;border:4px solid #f4ebd6;padding:5px;box-sizing:border-box;color:#604a37;font:italic .57rem Georgia;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:aspect-ratio .25s ease,background .25s ease}.contact-frame b{font:700 .52rem Arial;color:#98764d}.contact-frame span{align-self:center;text-align:center;margin-bottom:4px}.contact-frame .frame-reveal{max-height:0;overflow:hidden;opacity:0;text-align:center;font:.5rem/1.28 Georgia,serif;color:#7a6448;margin-top:0;transition:max-height .3s ease,opacity .3s ease,margin-top .3s ease}.contact-frame.found{aspect-ratio:auto;background:#f4ecd6}.contact-frame.found b{color:#b98a3e}.contact-frame.found .frame-reveal{max-height:100px;opacity:1;margin-top:4px}
-.phone-artifact{max-width:360px;margin:20px auto;padding:18px;background:linear-gradient(145deg,#332b28,#171413);border:1px solid #8b673e;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 30px rgba(255,220,150,.05);color:#dbc79f}.phone-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(218,193,145,.25);padding-bottom:12px}.phone-brand{font:700 .58rem Arial;letter-spacing:.2em}.phone-display{font:700 .58rem monospace;color:#b6c890}.phone-dial{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;width:230px}.phone-dial span{display:grid;place-items:center;width:46px;height:36px;border-radius:50%;border:1px solid rgba(221,195,144,.3);font:700 .7rem Georgia;color:#d8c49d;cursor:pointer;user-select:none;transition:background .15s ease,box-shadow .2s ease,color .15s ease,transform .1s ease}
+.phone-artifact{max-width:360px;margin:20px auto;padding:18px;background:linear-gradient(145deg,#332b28,#171413);border:1px solid #8b673e;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 30px rgba(255,220,150,.05);color:#dbc79f}.phone-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(218,193,145,.25);padding-bottom:12px}.phone-brand{font:700 .58rem Arial;letter-spacing:.2em}.phone-display{font:700 .58rem monospace;color:#b6c890}.phone-dial{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px auto;width:230px}.phone-dial span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid rgba(221,195,144,.3);font:700 .7rem Georgia;color:#d8c49d;cursor:pointer;user-select:none;transition:background .15s ease,box-shadow .2s ease,color .15s ease,transform .1s ease}
 .phone-dial span:active{transform:scale(.92)}
 .phone-dial span.lit{background:#f0d9a5;color:#241b16;border-color:#f0d9a5;box-shadow:0 0 14px rgba(240,217,165,.85),0 0 3px rgba(240,217,165,1) inset}
 .phone-dial span.answered{border-color:#b6c890;color:#b6c890}
@@ -13719,7 +13733,11 @@ document.getElementById('v267-stage').addEventListener('click',advance);window.V
  and unscrollable-to. Nothing here is deleted or rewritten; each section is
  moved, once, into the existing page it already reads as belonging to, the same
  way the Campaign Codex / Equipment Builds / NPC Relationships layers already
- attach themselves to a real page. Order within each page is preserved. -->
+ attach themselves to a real page. Order within each page is preserved. The
+ sections built with their own dark card look also get set into a
+ .notebook-insert mat (see its CSS, near .artifact-label) so they read as a
+ page taped in later rather than a style clash - their own internal colors
+ are untouched. -->
 <script id="v268-page-homes">(function(){'use strict';
 const byId={
  'deep-rpg':'page-board','rpg-expanded-adventure':'page-board',
@@ -13739,9 +13757,27 @@ const byId={
  'v76-memory-nexus':'page-memorycore','v77-memory-conflict':'page-memorycore','v78-memory-director':'page-memorycore',
  'v79-memory-legacy':'page-memorycore','v83-living-memory':'page-memorycore'
 };
+const darkCard={
+ 'v40-old-notebook':1,'v41-dragon-companions':1,'v42-special-allies':1,'v43-world-integration':1,
+ 'v44-rock-fairy-dj-mirror':1,'v45-the-return':1,'v46-living-notebook':1,'v47-story-rules-comic-sync':1,
+ 'v48-polished-gameplay':1,'v49-game-board':1,'v51-deep-gameplay':1,'v52-canon-map-deck':1,
+ 'v60-polaroid-world':1,'v61-adaptive-director':1,'v62-world-memory-weave':1,'v63-living-characters':1,
+ 'v64-memory-scenes':1,'v65-memory-chemistry':1,'v66-inside-jokes':1,'v72-module':1,'v73-module':1,
+ 'v74-module':1,'v75-module':1,'v76-memory-nexus':1,'v77-memory-conflict':1,'v78-memory-director':1,
+ 'v79-memory-legacy':1,'v267-final-wrap':1
+};
 Object.keys(byId).forEach(function(id){
  const el=document.getElementById(id), host=document.getElementById(byId[id]);
- if(el&&host&&!host.contains(el)) host.appendChild(el);
+ if(!el||!host||host.contains(el)) return;
+ if(darkCard[id] && !el.closest('.notebook-insert')){
+ const wrap=document.createElement('div');
+ wrap.className='notebook-insert';
+ el.parentNode.insertBefore(wrap,el);
+ wrap.appendChild(el);
+ host.appendChild(wrap);
+ } else {
+ host.appendChild(el);
+ }
 });
 const byClassToMemoryCore=['.memory-wall','.chat-memory-scraps','.place-memory-row','.memory-drawer',
  '.memory-cluster','.memory-constellation','.page-pocket','.memory-echoes'];
