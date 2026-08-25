@@ -13710,3 +13710,49 @@ function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 document.getElementById('v267-stage').addEventListener('click',advance);window.V267Final={state:()=>JSON.parse(JSON.stringify(S)),begin,replay,advance,reset};render();
 })();</script>
 <!-- END V267 -->
+
+<!-- V268: PAGE HOMES. Every section below this comment (v40 through v267, plus the
+ unlabeled memory scraps from the earliest passes) was written as literal HTML
+ sitting after #notebook closes. #notebook is position:fixed;inset:0 with a
+ higher z-index than any of it, and body has overflow:hidden, so none of this
+ was ever reachable - not hidden behind a toggle, just permanently painted over
+ and unscrollable-to. Nothing here is deleted or rewritten; each section is
+ moved, once, into the existing page it already reads as belonging to, the same
+ way the Campaign Codex / Equipment Builds / NPC Relationships layers already
+ attach themselves to a real page. Order within each page is preserved. -->
+<script id="v268-page-homes">(function(){'use strict';
+const byId={
+ 'deep-rpg':'page-board','rpg-expanded-adventure':'page-board',
+ 'v48-polished-gameplay':'page-board','v49-game-board':'page-board',
+ 'v51-deep-gameplay':'page-board','v52-canon-map-deck':'page-board',
+ 'v41-dragon-companions':'page-dragons',
+ 'v40-old-notebook':'page-diary','v42-special-allies':'page-diary','v43-world-integration':'page-diary',
+ 'v44-rock-fairy-dj-mirror':'page-diary','v45-the-return':'page-diary','v46-living-notebook':'page-diary',
+ 'v47-story-rules-comic-sync':'page-diary','personal-canon-v53':'page-diary','pc54':'page-diary','pc55':'page-diary',
+ 'personal-adventure-v56':'page-diary','personal-adventure-v57':'page-diary','personal-adventure-v58':'page-diary',
+ 'pa59':'page-diary','v62-world-memory-weave':'page-diary','v267-wrapup':'page-diary','v267-final-wrap':'page-diary',
+ 'v60-polaroid-world':'page-comic','v61-adaptive-director':'page-comic',
+ 'v63-living-characters':'page-memorycore','v64-memory-scenes':'page-memorycore','v65-memory-chemistry':'page-memorycore',
+ 'v66-inside-jokes':'page-memorycore','v67-emotional-object-memory':'page-memorycore','v68-memory-echo':'page-memorycore',
+ 'v69-memory-constellation':'page-memorycore','v70-adaptive-dialogue':'page-memorycore','v71-living-legacy':'page-memorycore',
+ 'v72-module':'page-memorycore','v73-module':'page-memorycore','v74-module':'page-memorycore','v75-module':'page-memorycore',
+ 'v76-memory-nexus':'page-memorycore','v77-memory-conflict':'page-memorycore','v78-memory-director':'page-memorycore',
+ 'v79-memory-legacy':'page-memorycore','v83-living-memory':'page-memorycore'
+};
+Object.keys(byId).forEach(function(id){
+ const el=document.getElementById(id), host=document.getElementById(byId[id]);
+ if(el&&host&&!host.contains(el)) host.appendChild(el);
+});
+const byClassToMemoryCore=['.memory-wall','.chat-memory-scraps','.place-memory-row','.memory-drawer',
+ '.memory-cluster','.memory-constellation','.page-pocket','.memory-echoes'];
+const memHost=document.getElementById('page-memorycore');
+const notebook=document.getElementById('notebook');
+byClassToMemoryCore.forEach(function(sel){
+ document.querySelectorAll(sel).forEach(function(el){
+ if(memHost && !notebook.contains(el)) memHost.appendChild(el);
+ });
+});
+const finalMemory=document.querySelector('.final-memory-page');
+const dragonsHost=document.getElementById('page-dragons');
+if(finalMemory&&dragonsHost&&!notebook.contains(finalMemory)) dragonsHost.appendChild(finalMemory);
+})();</script>
